@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
 import pandas as pd
-import yaml
 
+from src.config import load_config
 from src.metrics import movement_quality_score
 from src.paths import CONFIG_DIR, RAW_DIR
 
@@ -217,12 +217,39 @@ def build_sessions(
     return _round_frame(pd.DataFrame(rows), 2)
 
 
+def reporting_styles(
+    profiles: Iterable[AthleteProfile], seed: int, heterogeneity: float
+) -> dict[str, dict[str, float]]:
+    """Give each athlete a habitual level and a noisiness of self-report.
+
+    Real athletes do not share one "normal": one habitually sleeps 7 h and rates
+    fatigue high, another sleeps 8.5 h and rarely reports above 3. ``heterogeneity``
+    scales how different athletes are (0 reproduces an identical-athlete roster).
+    A separate random stream is used so the rest of the season is unchanged.
+    """
+    rng = np.random.default_rng([seed, 7919])
+    styles: dict[str, dict[str, float]] = {}
+    for profile in profiles:
+        sleep, fatigue, soreness, stress = rng.normal(0.0, 1.0, size=4)
+        spread = rng.uniform(-0.3, 0.45)
+        styles[profile.athlete_id] = {
+            "sleep_offset": 0.45 * heterogeneity * float(sleep),
+            "fatigue_offset": 0.70 * heterogeneity * float(fatigue),
+            "soreness_offset": 0.70 * heterogeneity * float(soreness),
+            "stress_offset": 0.60 * heterogeneity * float(stress),
+            "noise_scale": float(np.exp(heterogeneity * spread)),
+        }
+    return styles
+
+
 def build_wellness(
     profiles: Iterable[AthleteProfile],
     dates: pd.DatetimeIndex,
     sessions: pd.DataFrame,
     schedule: pd.DataFrame,
     rng: np.random.Generator,
+    styles: dict[str, dict[str, float]] | None = None,
+    events: list[dict[str, object]] | None = None,
 ) -> pd.DataFrame:
     game_locations = {
         pd.Timestamp(row.date): row.location for row in schedule.itertuples(index=False)
@@ -235,6 +262,22 @@ def build_wellness(
         shock_count = min(5, len(eligible))
         shock_dates = set(dates[rng.choice(eligible, size=shock_count, replace=False)]) if shock_count else set()
         recent_loads: list[float] = []
+        style = (styles or {}).get(
+            profile.athlete_id,
+            {"sleep_offset": 0.0, "fatigue_offset": 0.0, "soreness_offset": 0.0,
+             "stress_offset": 0.0, "noise_scale": 1.0},
+        )
+        noise = style["noise_scale"]
+        if events is not None:
+            events.extend(
+                {"athlete_id": profile.athlete_id, "date": day, "event_type": "simulated_disruption"}
+                for day in sorted(shock_dates)
+            )
+
+        def report(centre, sd, offset, lo, hi, shift, noise=noise) -> float:
+            """One self-reported value: habitual level + context shift + personal noise."""
+            deviation = rng.normal(centre, sd) - centre
+            return _clip(centre + offset + noise * deviation + shift, lo, hi)
 
         for date in dates:
             current_load = float(session_lookup.get((profile.athlete_id, date), 0.0))
@@ -243,12 +286,13 @@ def build_wellness(
             travel_penalty = 0.35 if game_locations.get(date) == "Away" else 0.0
             shock = 1.7 if date in shock_dates else 0.0
 
-            sleep = _clip(rng.normal(7.8, 0.55) - prior_3d / 1800.0 - travel_penalty - 0.35 * shock, 4.5, 10.0)
-            sleep_quality = _clip(rng.normal(8.0, 0.8) - prior_3d / 850.0 - 0.6 * shock, 1.0, 10.0)
-            fatigue = _clip(rng.normal(2.7, 0.7) + prior_3d / 420.0 + 1.05 * shock, 1.0, 10.0)
-            soreness = _clip(rng.normal(2.5, 0.7) + prior_7d / 700.0 + 0.95 * shock, 1.0, 10.0)
-            stress = _clip(rng.normal(2.7, 0.8) + travel_penalty + 0.45 * shock, 1.0, 10.0)
-            mood = _clip(rng.normal(8.0, 0.7) - 0.22 * (fatigue - 3.0) - 0.18 * shock, 1.0, 10.0)
+            sleep = report(7.8, 0.55, style["sleep_offset"], 4.5, 10.0,
+                           -prior_3d / 1800.0 - travel_penalty - 0.35 * shock)
+            sleep_quality = report(8.0, 0.8, 0.0, 1.0, 10.0, -prior_3d / 850.0 - 0.6 * shock)
+            fatigue = report(2.7, 0.7, style["fatigue_offset"], 1.0, 10.0, prior_3d / 420.0 + 1.05 * shock)
+            soreness = report(2.5, 0.7, style["soreness_offset"], 1.0, 10.0, prior_7d / 700.0 + 0.95 * shock)
+            stress = report(2.7, 0.8, style["stress_offset"], 1.0, 10.0, travel_penalty + 0.45 * shock)
+            mood = report(8.0, 0.7, 0.0, 1.0, 10.0, -0.22 * (fatigue - 3.0) - 0.18 * shock)
 
             complete = rng.random() >= 0.018
             if not complete:
@@ -505,35 +549,58 @@ def write_csv(frame: pd.DataFrame, name: str, output_dir: Path) -> None:
     serializable.to_csv(path, index=False)
 
 
-def generate(output_dir: Path = RAW_DIR, config_path: Path | None = None) -> dict[str, pd.DataFrame]:
-    config_file = config_path or CONFIG_DIR / "settings.yaml"
-    config = yaml.safe_load(config_file.read_text())
-    settings = config["data"]
-    rng = np.random.default_rng(int(settings["seed"]))
+def simulate(
+    settings: dict, seed: int | None = None, heterogeneity: float | None = None
+) -> dict[str, pd.DataFrame]:
+    """Simulate one season in memory. ``settings`` is the ``data`` config block."""
+    seed = int(settings["seed"] if seed is None else seed)
+    heterogeneity = float(
+        settings.get("athlete_heterogeneity", 0.0) if heterogeneity is None else heterogeneity
+    )
+    rng = np.random.default_rng(seed)
     dates = pd.date_range(settings["start_date"], settings["end_date"], freq="D")
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     profiles, athletes = build_roster(rng, int(settings["roster_size"]))
     schedule = build_schedule(dates, rng)
     day_type = assign_day_type(dates, schedule, rng)
     sessions = build_sessions(profiles, dates, schedule, day_type, rng)
-    wellness = build_wellness(profiles, dates, sessions, schedule, rng)
+    events: list[dict[str, object]] = []
+    styles = reporting_styles(profiles, seed, heterogeneity)
+    wellness = build_wellness(profiles, dates, sessions, schedule, rng, styles, events)
     testing = build_testing(profiles, dates, wellness, sessions, rng)
     movement = build_movement_trials(profiles, dates, wellness, rng)
     games = build_game_performance(profiles, schedule, sessions, wellness, rng)
 
-    frames = {
-        "athletes.csv": athletes,
-        "schedule.csv": schedule,
-        "sessions.csv": sessions,
-        "wellness.csv": wellness,
-        "testing_long.csv": testing,
-        "movement_trials.csv": movement,
-        "game_performance.csv": games,
+    return {
+        "athletes": athletes,
+        "schedule": schedule,
+        "sessions": sessions,
+        "wellness": wellness,
+        "testing_long": testing,
+        "movement_trials": movement,
+        "game_performance": games,
+        "ground_truth_events": pd.DataFrame(events),
     }
-    for name, frame in frames.items():
-        write_csv(frame, name, output_dir)
 
+
+def generate(
+    output_dir: Path = RAW_DIR,
+    config_path: Path | None = None,
+    ground_truth_dir: Path | None = None,
+) -> dict[str, pd.DataFrame]:
+    """Simulate the configured season and write the source CSV files.
+
+    The simulator's answer key goes to a separate folder so the analytical
+    pipeline cannot pick it up by accident.
+    """
+    config = load_config(config_path or CONFIG_DIR / "settings.yaml")
+    frames = simulate(config["data"])
+    output_dir.mkdir(parents=True, exist_ok=True)
+    truth_dir = ground_truth_dir or output_dir.parent / "ground_truth"
+    truth_dir.mkdir(parents=True, exist_ok=True)
+    for name, frame in frames.items():
+        target = truth_dir if name == "ground_truth_events" else output_dir
+        write_csv(frame, f"{name}.csv", target)
     return frames
 
 

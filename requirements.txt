@@ -1,8 +1,17 @@
+# Everything needed to run the pipeline and the dashboard.
 pandas>=2.2,<3
-numpy>=2.0,<3
-plotly>=6.0,<7
-streamlit>=1.44,<2
+numpy>=2.0,<2.5
 scipy>=1.14,<2
 scikit-learn>=1.6,<2
-PyYAML>=6,<7
+statsmodels>=0.14,<1
+pandera>=0.24,<1
+duckdb>=1.2,<3
+dbt-core>=1.10.5,<2
+dbt-duckdb>=1.9,<2
+plotly>=6.0,<7
+streamlit>=1.52,<2
+matplotlib>=3.9,<4
+openpyxl>=3.1,<4
+reportlab>=4.2,<5
 Jinja2>=3.1,<4
+PyYAML>=6.0.1,<7

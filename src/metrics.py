@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
-
+from scipy.stats import t as student_t
 
 DEFAULT_WEIGHTS: dict[str, float] = {
     "sleep": 0.15,
@@ -136,11 +136,72 @@ def movement_quality_score(
     return float(np.clip(100.0 - penalty, 0.0, 100.0))
 
 
+SCORING_METHODS = ("combined_z", "weighted_mean")
+
+# Which robust z-score feeds each factor, and the direction that is a concern.
+FACTOR_INPUTS: dict[str, tuple[str, float]] = {
+    "sleep": ("sleep_z", -1.0),
+    "fatigue": ("fatigue_z", 1.0),
+    "soreness": ("soreness_z", 1.0),
+    "cmj": ("cmj_z", -1.0),
+    "rsi": ("rsi_z", -1.0),
+    "load": ("load_z", 1.0),
+}
+LOAD_DEAD_BAND = 0.5
+
+
+def concern_values(row: Mapping[str, float], z_cap: float | None = None) -> dict[str, float]:
+    """One-sided deviation for every factor that has data.
+
+    A factor with no usable value is left out rather than counted as zero, so a
+    scoring method can tell "no concern" apart from "not measured".
+    """
+    values: dict[str, float] = {}
+    for factor, (column, direction) in FACTOR_INPUTS.items():
+        try:
+            z = float(row.get(column))  # type: ignore[arg-type]
+        except (TypeError, ValueError):
+            continue
+        if not np.isfinite(z):
+            continue
+        signed = direction * z
+        if factor == "load":
+            signed -= LOAD_DEAD_BAND
+        concern = max(0.0, signed)
+        values[factor] = min(concern, z_cap) if z_cap else concern
+    return values
+
+
+def combine_concerns(
+    concerns: Mapping[str, float],
+    weights: Mapping[str, float],
+    method: str,
+) -> float:
+    """Turn per-factor concerns into one penalty.
+
+    ``weighted_mean`` averages the factors, so one large deviation is diluted by
+    five quiet ones. ``combined_z`` is a weighted Stouffer combination
+    (sum of w*c divided by the root sum of squared weights over measured
+    factors), which lets agreement between factors build up instead.
+    """
+    if method == "weighted_mean":
+        return float(sum(weights.get(key, 0.0) * value for key, value in concerns.items()))
+    if method == "combined_z":
+        norm = float(np.sqrt(sum(weights.get(key, 0.0) ** 2 for key in concerns)))
+        if norm <= 0:
+            return 0.0
+        return float(sum(weights.get(key, 0.0) * value for key, value in concerns.items()) / norm)
+    raise ValueError(f"Unknown scoring method {method!r}; expected one of {SCORING_METHODS}.")
+
+
 def readiness_result(
     row: Mapping[str, float],
     weights: Mapping[str, float] | None = None,
     normal_threshold: float = 80.0,
     monitor_threshold: float = 65.0,
+    method: str = "weighted_mean",
+    points_per_unit: float = 18.0,
+    z_cap: float | None = None,
 ) -> ReadinessResult:
     """Calculate an explainable readiness-support score from robust z-scores.
 
@@ -154,31 +215,9 @@ def readiness_result(
             raise ValueError("Readiness weights must sum to a positive value.")
         w = {key: value / total for key, value in w.items()}
 
-    def clean(value: float | None) -> float:
-        try:
-            parsed = float(value)  # type: ignore[arg-type]
-        except (TypeError, ValueError):
-            return float("nan")
-        return parsed
-
-    sleep_z = clean(row.get("sleep_z"))
-    fatigue_z = clean(row.get("fatigue_z"))
-    soreness_z = clean(row.get("soreness_z"))
-    cmj_z = clean(row.get("cmj_z"))
-    rsi_z = clean(row.get("rsi_z"))
-    load_z = clean(row.get("load_z"))
-
-    penalties = {
-        "sleep": max(0.0, -sleep_z) if np.isfinite(sleep_z) else 0.0,
-        "fatigue": max(0.0, fatigue_z) if np.isfinite(fatigue_z) else 0.0,
-        "soreness": max(0.0, soreness_z) if np.isfinite(soreness_z) else 0.0,
-        "cmj": max(0.0, -cmj_z) if np.isfinite(cmj_z) else 0.0,
-        "rsi": max(0.0, -rsi_z) if np.isfinite(rsi_z) else 0.0,
-        "load": max(0.0, load_z - 0.5) if np.isfinite(load_z) else 0.0,
-    }
-    weighted = {key: w.get(key, 0.0) * value for key, value in penalties.items()}
-    weighted_penalty = float(sum(weighted.values()))
-    score = float(np.clip(100.0 - 18.0 * weighted_penalty, 0.0, 100.0))
+    concerns = concern_values(row, z_cap)
+    penalty = combine_concerns(concerns, w, method)
+    score = float(np.clip(100.0 - points_per_unit * penalty, 0.0, 100.0))
 
     if score >= normal_threshold:
         status = "Normal"
@@ -187,14 +226,54 @@ def readiness_result(
     else:
         status = "Discuss"
 
-    top_key = max(weighted, key=weighted.get)
-    top_factor = FACTOR_LABELS[top_key] if weighted[top_key] > 0 else "No material deviation"
+    weighted = {key: w.get(key, 0.0) * value for key, value in concerns.items()}
+    top_key = max(weighted, key=weighted.get) if weighted else None
+    top_factor = (
+        FACTOR_LABELS[top_key] if top_key and weighted[top_key] > 0 else "No material deviation"
+    )
     return ReadinessResult(
         score=score,
         status=status,
         top_factor=top_factor,
-        weighted_penalty=weighted_penalty,
+        weighted_penalty=penalty,
     )
+
+
+@dataclass(frozen=True)
+class ChangeThreshold:
+    baseline_mean: float
+    baseline_sd: float
+    half_width: float
+    smallest_worthwhile_change: float
+    threshold: float
+
+
+def change_threshold(
+    prior_means: Sequence[float],
+    measurement_error: float,
+    level: float = 0.90,
+) -> ChangeThreshold:
+    """How far a new session must sit from baseline before it counts as change.
+
+    Uses a prediction interval for one more observation from the same athlete:
+    ``t * s * sqrt(1 + 1/n)``. ``s`` is the between-session SD, floored at the
+    measurement error of a session mean so a lucky tight baseline cannot make
+    ordinary noise look real. The smallest worthwhile change (0.2 x SD) is a
+    second, practical floor.
+    """
+    values = np.asarray(prior_means, dtype=float)
+    values = values[np.isfinite(values)]
+    if values.size < 2:
+        nan = float("nan")
+        return ChangeThreshold(nan, nan, nan, nan, nan)
+    mean = float(values.mean())
+    sd = float(values.std(ddof=1))
+    floor = measurement_error if np.isfinite(measurement_error) else 0.0
+    spread = max(sd, floor)
+    t_value = float(student_t.ppf((1.0 + level) / 2.0, df=values.size - 1))
+    half_width = t_value * spread * float(np.sqrt(1.0 + 1.0 / values.size))
+    swc = 0.2 * sd
+    return ChangeThreshold(mean, sd, half_width, swc, max(half_width, swc))
 
 
 def coefficient_of_variation(values: Sequence[float]) -> float:

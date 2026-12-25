@@ -7,14 +7,36 @@ data:
   end_date: "2026-04-15"
   seed: 42
   roster_size: 15
+  # How much athletes differ in habitual sleep/fatigue/soreness and in how noisy
+  # their self-report is. 0 = every athlete shares one "normal".
+  athlete_heterogeneity: 1.0
 
 analytics:
+  # Wellness and load baselines: previous daily observations.
   baseline_window_days: 28
   minimum_baseline_observations: 10
+  # Jump-test baselines: previous test days (tests happen about twice a week).
+  test_baseline_sessions: 12
+  minimum_test_baseline: 6
   test_forward_fill_days: 7
-  score_thresholds:
-    normal: 80
-    monitor: 65
+  # How old a jump test may be and still move the score. Lower is more current;
+  # the value stays visible for test_forward_fill_days either way.
+  test_signal_max_age_days: 7
+  # A single channel can never contribute more than this many robust SDs.
+  robust_z_cap: 6.0
+  # combined_z | weighted_mean. See docs/METHODOLOGY.md for the comparison.
+  scoring_method: weighted_mean
+  scoring_profiles:
+    combined_z:
+      points_per_unit: 10.0
+      normal: 80
+      monitor: 65
+    # Calibrated so that "score below normal" uses about a 10% alert budget on the
+    # tuning seasons (python -m src.analytics.alert_evaluation).
+    weighted_mean:
+      points_per_unit: 19.0
+      normal: 80
+      monitor: 69
   readiness_weights:
     sleep: 0.15
     fatigue: 0.15
@@ -22,3 +44,8 @@ analytics:
     cmj: 0.25
     rsi: 0.15
     load: 0.15
+  test_change:
+    baseline_max_sessions: 8
+    minimum_sessions: 3
+    maximum_age_days: 200
+    prediction_level: 0.90

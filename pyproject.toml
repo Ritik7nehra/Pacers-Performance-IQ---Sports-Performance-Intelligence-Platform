@@ -1,10 +1,27 @@
 [project]
 name = "pacers-performance-intelligence"
-version = "1.0.0"
-description = "Portfolio-ready basketball sports performance intelligence platform"
-requires-python = ">=3.10"
+version = "2.0.0"
+description = "Basketball performance analytics: SQL warehouse, measured alert quality, statistics and staff reporting on synthetic data"
+requires-python = ">=3.11,<3.15"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-q"
+# `formulas` is only used to recalculate the Excel workbook in one test.
+filterwarnings = ["ignore::SyntaxWarning"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+# No C4: Plotly reads better with dict().
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["SIM108"]
+
+[tool.ruff.lint.per-file-ignores]
+# HTML and Markdown templates: wrapping them would change the output.
+"src/export_static_dashboard.py" = ["E501"]
+"src/reporting/memo.py" = ["E501"]
