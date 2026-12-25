@@ -1,19 +1,39 @@
-.PHONY: setup demo dashboard report test clean
+.PHONY: setup setup-dev demo quick dashboard test lint sql notebooks r docker clean
+
+PYTHON ?= python
 
 setup:
-	python -m pip install -r requirements.txt
+	$(PYTHON) -m pip install -r requirements.txt
+
+setup-dev:
+	$(PYTHON) -m pip install -r requirements-dev.txt
 
 demo:
-	python -m src.run_pipeline
+	$(PYTHON) -m src.run_pipeline
+
+quick:
+	$(PYTHON) -m src.run_pipeline --quick
 
 dashboard:
-	streamlit run dashboard/app.py
-
-report:
-	python -m src.export_static_dashboard
+	$(PYTHON) -m streamlit run dashboard/app.py
 
 test:
-	python -m pytest
+	$(PYTHON) -m pytest --cov=src --cov-report=term
+
+lint:
+	$(PYTHON) -m ruff check .
+
+sql:
+	dbt build --project-dir dbt --profiles-dir dbt
+
+notebooks:
+	for n in notebooks/*.ipynb; do $(PYTHON) -m jupyter execute --inplace $$n || exit 1; done
+
+r:
+	Rscript r/test_reliability.R
+
+docker:
+	docker compose up --build
 
 clean:
-	rm -f data/processed/*.csv warehouse.sqlite outputs/*.html outputs/*.csv
+	rm -rf data/raw/*.csv data/processed/*.csv data/ground_truth outputs warehouse.sqlite warehouse.duckdb dbt/target dbt/logs

@@ -1,0 +1,17 @@
+**/__pycache__
+.git
+.claude
+.venv
+venv
+.env
+.pytest_cache
+.ruff_cache
+outputs
+data/raw/*.csv
+data/processed/*.csv
+data/ground_truth
+warehouse.sqlite
+warehouse.duckdb
+dbt/target
+dbt/logs
+docs/screenshots
