@@ -74,7 +74,7 @@ footer { color: var(--muted); font-size: 13px; }
   </section>
   <section>
     <h2>Interpretation guardrails</h2>
-    <div class="note">Athletes are compared with their own recent baselines, using only information available that morning. Test changes must fall outside a prediction interval before they are called changes. Markerless movement outputs are screening features, not diagnoses. Game relationships are descriptive, not causal.</div>
+    <div class="note">Athletes are compared with their own recent baselines, using only information available that morning. Test changes must fall outside a prediction interval before they are called changes. Movement values are simulated, not measured from video. Game relationships are descriptive, not causal.</div>
   </section>
   <footer>Deterministic synthetic season. Project owner: Ritik Nehra. Not affiliated with the Indiana Pacers, Pacers Sports &amp; Entertainment or the NBA.</footer>
 </main>

@@ -55,6 +55,8 @@ Long-format repeated trials.
 
 ## `fact_movement_trial`
 
+All values are simulated; none were measured from video.
+
 | Field | Meaning |
 |---|---|
 | `knee_flexion_left_deg`, `knee_flexion_right_deg` | 2D knee joint angles at representative frame |

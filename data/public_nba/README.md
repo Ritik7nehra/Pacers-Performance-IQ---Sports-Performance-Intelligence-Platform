@@ -1,6 +1,7 @@
 # Optional public NBA data
 
-The demo is deliberately built from synthetic, de-identified athlete monitoring data. This avoids implying access to private Pacers health, biometric, practice, or tracking records.
+The demo is deliberately built from synthetic, de-identified athlete monitoring data. This avoids implying access to any team's private health, biometric, practice or tracking records. No real data is
+included in this repository, and nothing in the results depends on this optional step.
 
 To add public team/game information:
 

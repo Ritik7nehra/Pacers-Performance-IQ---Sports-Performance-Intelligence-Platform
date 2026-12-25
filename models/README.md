@@ -1,6 +1,9 @@
 # Pose model setup
 
-The optional video pipeline uses the current MediaPipe Tasks `PoseLandmarker` interface.
+**Status: never run.** No model file is bundled and the script has no tests. The movement data used elsewhere in
+this project is simulated.
+
+The optional video pipeline uses the MediaPipe Tasks `PoseLandmarker` interface.
 
 1. Install `requirements-biomechanics.txt`.
 2. Download an official compatible `pose_landmarker.task` model from the MediaPipe Pose Landmarker documentation.

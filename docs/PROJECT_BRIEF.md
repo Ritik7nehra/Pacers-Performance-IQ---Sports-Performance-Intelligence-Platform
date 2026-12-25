@@ -71,13 +71,13 @@ The application provides one morning review workflow:
 - Session load and wellness integration
 - CMJ, sprint, COD, and strength testing
 - Measurement-aware change detection
-- MediaPipe movement-video pipeline
+- MediaPipe movement-video script (not yet run on a video)
 - SQLite warehouse and SQL views
 - DuckDB and dbt models, data contracts and a SQL question library
 - Alert-quality evaluation, statistics and forecast validation
 - Excel, PDF and Power BI outputs; tests, CI and Docker
 - Streamlit and static HTML dashboards
-- R reliability script
+- R reliability script (not yet run)
 - Automated checks
 
 ### Strong future extensions

@@ -12,6 +12,8 @@ FLAG_COLORS = {
 }
 
 st.title("Movement screening")
+st.caption("Simulated values, not measured from video. A real 2D video screen needs camera and plane-specific "
+           "validation and is never a diagnosis.")
 movement = query(
     """SELECT m.*, a.display_name FROM mart_movement_session m JOIN dim_athlete a USING (athlete_id)
        WHERE m.date <= ? ORDER BY m.date""",
@@ -44,4 +46,3 @@ st.plotly_chart(
                            ("trunk_lean_deg", "Trunk lean (degrees)")]),
     width="stretch",
 )
-st.caption("Screening features from 2D video are not a diagnosis. Camera setup and plane-specific validation matter.")

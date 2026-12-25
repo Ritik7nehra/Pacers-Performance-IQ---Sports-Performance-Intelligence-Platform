@@ -5,7 +5,6 @@
 An end-to-end analytics project on a simulated basketball season: data contracts, a SQL warehouse, dbt models,
 a measured alerting system, statistics, a dashboard and staff reports.
 
-[![CI](https://github.com/Ritik7nehra/Pacers-Performance-IQ---Sports-Performance-Intelligence-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Ritik7nehra/Pacers-Performance-IQ---Sports-Performance-Intelligence-Platform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 > **Unofficial portfolio project by Ritik Nehra.** Not affiliated with the Indiana Pacers, Pacers Sports &
@@ -36,7 +35,7 @@ Other findings, including the ones that did not go the hoped way:
   fatigue, so none is deployed.
 - The planted link between recovery and shooting efficiency **cannot be seen reliably in one season**
   (about 1,058 player-games are needed; a season has 712).
-- Combining z-scores instead of averaging them, my own hypothesis, **did not help**.
+- Combining z-scores instead of averaging them, the working hypothesis, **did not help**.
 
 Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs/AUDIT.md) ·
 [methodology](docs/METHODOLOGY.md)
@@ -53,13 +52,13 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 | Statistics | ICC, standard error, minimal detectable change, mixed models, Benjamini-Hochberg, power analysis |
 | Evaluation design | Fixed alert budget, separate tuning and evaluation seasons, bootstrap intervals, sensitivity analyses |
 | Machine learning | Walk-forward validation against a simple baseline |
-| BI and reporting | Streamlit app, [Power BI semantic model](powerbi/) with DAX, Excel workbook with live formulas, PDF morning report, standalone HTML |
+| BI and reporting | Streamlit app; generated [Power BI model](powerbi/) with DAX (not yet opened in Power BI Desktop); Excel workbook with COUNTIF and AVERAGEIFS summaries; PDF morning report; standalone HTML |
 | Communication | [Three executed notebooks](notebooks/), a generated executive summary, plain-language limits |
-| Engineering | Tests, lint, CI, Docker, one-command pipeline |
+| Engineering | Tests, lint and a one-command pipeline; CI and Docker files (configured, not yet run) |
 
 ## Quick start
 
-Python 3.11, 3.12 or 3.13. Some dependencies do not install on 3.15 yet.
+Python 3.11 to 3.13; tested locally on 3.12 and 3.13. Some dependencies do not install on 3.15 yet.
 
 ```bash
 git clone https://github.com/Ritik7nehra/Pacers-Performance-IQ---Sports-Performance-Intelligence-Platform.git ppiq
@@ -78,8 +77,8 @@ streamlit run dashboard/app.py
 ```
 
 The pipeline takes about two minutes on a recent laptop. `--quick` runs far fewer simulated seasons and writes to
-`outputs/quick_reports/` so it cannot overwrite the full results. With Docker: `docker compose up --build`, then
-open <http://localhost:8501>.
+`outputs/quick_reports/` so it cannot overwrite the full results. A Docker setup is included but has not been built or tested:
+`docker compose up --build`, then open <http://localhost:8501>.
 
 For development:
 
@@ -143,13 +142,14 @@ docs/                  methodology, audit, data dictionary, KPI catalog
 
 ## Optional modules
 
-**R reliability script** (after the pipeline has generated the data):
+**R reliability script** (not yet run; needs R and the pipeline's data):
 
 ```bash
 Rscript r/test_reliability.R
 ```
 
-**Movement video analysis** with MediaPipe: install `requirements-biomechanics.txt`, add a pose model as described
+**Movement video analysis** with MediaPipe is included but has never been run on a video. The movement figures
+in this project are simulated. To try it, install `requirements-biomechanics.txt`, add a pose model as described
 in [models/README.md](models/README.md), then run `python -m src.biomechanics.pose_assessment --help`.
 
 **Power BI**: see [docs/POWER_BI_BUILD.md](docs/POWER_BI_BUILD.md).
@@ -162,8 +162,16 @@ in [models/README.md](models/README.md), then run `python -m src.biomechanics.po
 - Disruptions are one-day wellness disruptions, so self-report factors look especially strong.
 - Precision is low because disrupted days are rare (2.7%). A flag means *ask*, not *decide*.
 - The Power BI project is generated and structurally tested, but has not been opened in Power BI Desktop.
+- GitHub Actions, Docker, the R script and the video script have not been run.
 - A real deployment needs access control, consent, retention rules and prospective validation:
   see [validation and ethics](docs/VALIDATION_AND_ETHICS.md).
+
+## Who did what
+
+Ritik Nehra owns the project, published the first version in July 2026 and set the goals for the rebuild.
+The rebuild (audit, scoring fixes, SQL and dbt layers, alert evaluation, statistics, dashboard, reports, tests
+and documentation) was written with AI assistance (Claude Code). The git history keeps the original source as
+its own commit, so the two can be compared.
 
 ## Author
 

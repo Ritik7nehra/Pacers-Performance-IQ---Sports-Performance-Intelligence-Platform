@@ -68,17 +68,12 @@ This project therefore uses the language **Normal / Monitor / Discuss** and neve
 
 ## Design implications from research and official documentation
 
-### Pacers role alignment
-
-The official Fall 2026 Pacers Basketball Analytics Intern description emphasizes building internal tools, gathering and integrating multiple data sources, standardized and ad-hoc reporting, infrastructure maintenance, performance analytics, communication, Python, SQL, Power BI, Git, statistics, and interactive interfaces. The archived Pacers Performance Data Analyst description adds load monitoring, readiness, fitness testing, player-health and musculoskeletal-screening data, tracking systems, R/Python, visualization, GPS/accelerometry, biomechanics, force plates, and motion capture.
-
-Project implication: this repository is intentionally an integrated product with a warehouse, reports, models, UI, and quality controls—not a single notebook.
-
 ### MediaPipe
 
 Official MediaPipe Pose Landmarker documentation describes image, video, and live-stream modes and outputs landmarks in image coordinates and 3D world coordinates.
 
-Project implication: the optional module uses video mode, timestamps every frame, exports raw frame features, and retains a confidence field.
+Project implication: the optional script uses video mode, timestamps every frame, exports raw frame features and
+retains a confidence field. It has not yet been run on a video.
 
 ### Markerless validation
 
@@ -88,15 +83,18 @@ Project implication: the dashboard states that markerless outputs are screening 
 
 ### CMJ reliability
 
-Cabarkapa and colleagues (2025) reported good-to-excellent reliability for many CMJ force-time metrics, while some landing and asymmetry measures were less reliable.
+Cabarkapa and colleagues (2025), studying baseball and track athletes and non-athletes, reported good-to-excellent reliability for many CMJ force-time metrics, while some landing and asymmetry measures were less reliable.
 
 Project implication: trial CV and reliability are first-class outputs; a change is not automatically treated as meaningful, and asymmetry is presented cautiously.
 
 ### Basketball load monitoring
 
-Basketball load research distinguishes internal and external load and reports meaningful variation by task, position, and game context. Reviews also note inconsistency in thresholds and methods across studies.
+A systematic review of 122 basketball studies (Russell and colleagues, 2021) found internal load, external load or
+both being measured, with inconsistent methods and terminology, and concluded that definitive statements about the
+physical demands of the sport could not yet be made.
 
-Project implication: the demo retains raw components, supports position filters, uses individualized baselines, and does not present one universal load threshold as truth.
+Project implication: the demo retains raw components, supports position filters, uses individualized baselines and
+does not present one universal load threshold as truth.
 
 ## Privacy and access controls for a real deployment
 
@@ -116,9 +114,12 @@ A production implementation should include:
 
 ## References
 
-- Pacers Sports & Entertainment. *Indiana Pacers Basketball Analytics Intern — Fall 2026.* Official careers listing.
-- Pacers Sports & Entertainment. *Indiana Pacers Performance Data Analyst.* Archived official careers listing.
 - Google AI Edge. *Pose landmark detection guide for Python.* MediaPipe documentation.
-- Turner JA, Chaaban CR, Padua DA. *Validation of OpenCap: A low-cost markerless motion capture system for lower-extremity kinematics during return-to-sport tasks.* Journal of Biomechanics. 2024;171:112200.
-- Cabarkapa D, et al. *Reliability of Vertical Jump Force-Time Metrics in Collegiate Athletes Compared to Recreationally Active Individuals.* Life. 2025;15(12):1830.
-- Additional basketball load-monitoring studies and reviews are linked in the project-development notes and can be added to a formal bibliography before publication.
+- Turner JA, Chaaban CR, Padua DA. Validation of OpenCap: a low-cost markerless motion capture system for
+  lower-extremity kinematics during return-to-sport tasks. *Journal of Biomechanics.* 2024;171:112200.
+  https://doi.org/10.1016/j.jbiomech.2024.112200
+- Cabarkapa D, et al. Reliability of vertical jump force-time metrics in collegiate athletes compared to
+  recreationally active individuals. *Life.* 2025;15(12):1830. https://doi.org/10.3390/life15121830
+- Russell JL, McLean BD, Impellizzeri FM, Strack DS, Coutts AJ. Measuring physical demands in basketball: an
+  explorative systematic review of practices. *Sports Medicine.* 2021;51(1):81-112.
+  https://doi.org/10.1007/s40279-020-01375-9
