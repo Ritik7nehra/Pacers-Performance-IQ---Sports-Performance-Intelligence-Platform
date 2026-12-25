@@ -1,0 +1,10 @@
+[project]
+name = "pacers-performance-intelligence"
+version = "1.0.0"
+description = "Portfolio-ready basketball sports performance intelligence platform"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

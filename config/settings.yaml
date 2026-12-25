@@ -1,0 +1,24 @@
+project:
+  name: Pacers Performance IQ
+  disclaimer: Unofficial portfolio demonstration; not affiliated with the Indiana Pacers or the NBA.
+
+data:
+  start_date: "2025-10-01"
+  end_date: "2026-04-15"
+  seed: 42
+  roster_size: 15
+
+analytics:
+  baseline_window_days: 28
+  minimum_baseline_observations: 10
+  test_forward_fill_days: 7
+  score_thresholds:
+    normal: 80
+    monitor: 65
+  readiness_weights:
+    sleep: 0.15
+    fatigue: 0.15
+    soreness: 0.15
+    cmj: 0.25
+    rsi: 0.15
+    load: 0.15
