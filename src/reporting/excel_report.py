@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
+import re
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -11,11 +14,12 @@ from openpyxl.chart import BarChart, Reference
 from openpyxl.formatting.rule import CellIsRule, DataBarRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from src.paths import PROCESSED_DIR, REPORTS_DIR
-from src.reporting import theme
-from src.reporting.kpis import team_kpis
+from src.reporting import excel_pivots, theme
+from src.reporting.kpis import action_queue, team_kpis
 
 HEADER_FILL = PatternFill("solid", fgColor=theme.HEADER.lstrip("#"))
 HEADER_FONT = Font(bold=True, color="FFFFFF")
@@ -37,7 +41,19 @@ DAILY_COLUMNS = [
     ("external_load_au", "External load AU"),
     ("jump_height_cm", "Jump cm"),
     ("survey_complete", "Survey done"),
+    ("month", "Month"),  # for the pivot tables
+    ("lookup_key", "Lookup key"),  # athlete and date as one value, for the lookups
 ]
+
+# Pivot sheet -> what it shows.
+PIVOTS = {
+    "Pivot - status": ("Athlete-days by status", excel_pivots.Pivot(
+        "StatusByAthlete", "Athlete ID", "Status", "Date", "count", "Athlete-days")),
+    "Pivot - load": ("Average external load (AU) by position and month", excel_pivots.Pivot(
+        "LoadByMonth", "Position", "Month", "External load AU", "average", "Average load")),
+}
+EXCEL_DAY_ZERO = dt.datetime(1899, 12, 30)
+INPUT_FILL = PatternFill("solid", fgColor="FFF2CC")
 
 
 def _header(sheet, row: int, labels: list[str]) -> None:
@@ -67,6 +83,125 @@ def _status_formatting(sheet, cells: str) -> None:
         )
 
 
+def _lookup_key(athlete_id: str, date: pd.Timestamp) -> str:
+    """Matches the Excel expression athlete & "|" & date, where a date is its serial number."""
+    return f"{athlete_id}|{(date - EXCEL_DAY_ZERO).days}"
+
+
+def _athlete_lookup(book: Workbook, index: int, span, roster_size: int, signal_rows: int,
+                    default_athlete: str, first_date: pd.Timestamp, as_of: pd.Timestamp) -> None:
+    """Pick an athlete and a date; XLOOKUP and INDEX/MATCH fetch the rest."""
+    sheet = book.create_sheet("Athlete lookup", index)
+    sheet["A1"] = "Athlete lookup"
+    sheet["A1"].font = TITLE_FONT
+    sheet["A2"] = "Change the two shaded cells. Everything else is looked up."
+
+    def summary(column: str) -> str:
+        return f"'Athlete summary'!${column}$2:${column}${roster_size + 1}"
+
+    def signal(column: str) -> str:
+        return f"'Test signals'!${column}$2:${column}${signal_rows + 1}"
+
+    for row, label, value, number_format in [(3, "Athlete ID", default_athlete, "@"),
+                                             (4, "Date", as_of.date(), "yyyy-mm-dd")]:
+        sheet.cell(row=row, column=1, value=label).font = Font(bold=True)
+        cell = sheet.cell(row=row, column=2, value=value)
+        cell.fill, cell.number_format = INPUT_FILL, number_format
+    athletes = DataValidation(type="list", formula1=summary("A"), allow_blank=False, showErrorMessage=True,
+                              error="Pick an athlete from the list.")
+    days = DataValidation(type="date", operator="between", formula1=str((first_date - EXCEL_DAY_ZERO).days),
+                          formula2=str((as_of - EXCEL_DAY_ZERO).days), showErrorMessage=True,
+                          error=f"Pick a date from {first_date:%Y-%m-%d} to {as_of:%Y-%m-%d}.")
+    for validation, cell in [(athletes, "B3"), (days, "B4")]:
+        sheet.add_data_validation(validation)
+        validation.add(cell)
+
+    row_of_athlete = f"MATCH($B$3,{summary('A')},0)"
+    row_of_day = f'MATCH($B$3&"|"&$B$4,{span("lookup_key")},0)'
+
+    def on_the_day(column: str, blank: str = "Not recorded") -> str:
+        found = f"INDEX({span(column)},{row_of_day})"
+        return f'=IFERROR(IF({found}="","{blank}",{found}),"No record")'
+
+    def most_recent(column: str) -> str:
+        # Search from the bottom: the daily table is sorted by athlete, then date.
+        return f'=_xlfn.XLOOKUP($B$3,{span("athlete_id")},{span(column)},"No record",0,-1)'
+
+    def latest_jump(column: str) -> str:
+        return (f'=IFERROR(INDEX({signal(column)},MATCH($B$3&"|CMJ|jump_height_cm|Bilateral",'
+                f'{signal("K")},0)),"No test")')
+
+    sections = [
+        ("Profile", [
+            ("Name", f'=_xlfn.XLOOKUP($B$3,{summary("A")},{summary("B")},"Not found")', None),
+            ("Position", f"=INDEX({summary('C')},{row_of_athlete})", None),
+            ("Season alert rate", f"=INDEX({summary('G')},{row_of_athlete})", "0.0%"),
+        ]),
+        ("On the chosen date", [
+            ("Readiness score", on_the_day("readiness_score", "Not scored"), "0.0"),
+            ("Status", on_the_day("readiness_status"), None),
+            ("Primary reason", on_the_day("top_contributing_factor"), None),
+            ("Confidence", on_the_day("data_confidence"), None),
+            ("Sleep hours", on_the_day("sleep_hours"), "0.00"),
+            ("External load AU", on_the_day("external_load_au"), "0"),
+        ]),
+        ("Most recent record", [
+            ("Date", most_recent("date"), "yyyy-mm-dd"),
+            ("Status", most_recent("readiness_status"), None),
+        ]),
+        ("Latest jump test", [
+            ("Test date", latest_jump("B"), "yyyy-mm-dd"),
+            ("Jump height (cm)", latest_jump("F"), "0.0"),
+            ("Own baseline (cm)", latest_jump("G"), "0.0"),
+            ("Signal", latest_jump("J"), None),
+        ]),
+    ]
+    row = 6
+    for heading, lines in sections:
+        _header(sheet, row, [heading, ""])
+        for label, formula, number_format in lines:
+            row += 1
+            sheet.cell(row=row, column=1, value=label)
+            cell = sheet.cell(row=row, column=2, value=formula)
+            cell.border, cell.alignment = Border(bottom=THIN), Alignment(horizontal="left")
+            if number_format:
+                cell.number_format = number_format
+        row += 2
+    _widths(sheet, [22, 40])
+
+
+def _pivot_sheets(book: Workbook, table_frame: pd.DataFrame) -> None:
+    axis_fields = {name for _, pivot in PIVOTS.values() for name in (pivot.rows, pivot.columns)}
+    cache = excel_pivots.build_cache("DailyStatus", table_frame, axis_fields)
+    for sheet_name, (title, pivot) in PIVOTS.items():
+        sheet = book.create_sheet(sheet_name, len(book.sheetnames) - 1)  # before Daily data
+        sheet["A1"] = title
+        sheet["A1"].font = TITLE_FONT
+        sheet["A2"] = "A PivotTable over Daily data. If it is empty, enable editing, then Data > Refresh All."
+        excel_pivots.add_pivot(sheet, cache, pivot, table_frame, cache_id=1)
+        sheet.column_dimensions["A"].width = 18
+        for column in range(2, table_frame[pivot.columns].nunique() + 3):
+            sheet.column_dimensions[get_column_letter(column)].width = 17
+
+
+def save_reproducibly(book: Workbook, path: Path) -> Path:
+    """Same workbook, same bytes: openpyxl otherwise stamps the time of saving into the file."""
+    stamp = book.properties.modified
+    buffer = io.BytesIO()
+    book.save(buffer)
+    with zipfile.ZipFile(buffer) as source:
+        parts = [(info.filename, source.read(info.filename)) for info in source.infolist()]
+    with zipfile.ZipFile(path, "w") as target:
+        for name, content in parts:
+            if name == "docProps/core.xml":
+                content = re.sub(rb"(<dcterms:modified[^>]*>)[^<]*",
+                                 rb"\g<1>" + f"{stamp:%Y-%m-%dT%H:%M:%S}Z".encode(), content)
+            info = zipfile.ZipInfo(name, date_time=stamp.timetuple()[:6])
+            info.compress_type = zipfile.ZIP_DEFLATED
+            target.writestr(info, content)
+    return path
+
+
 def build_workbook(
     daily: pd.DataFrame,
     tests: pd.DataFrame,
@@ -85,10 +220,14 @@ def build_workbook(
         f"Data as of {as_of:%d %b %Y}.",
         "",
         "Morning board: who to talk to today, and why.",
+        "Athlete lookup: pick an athlete and a date (XLOOKUP and INDEX/MATCH).",
         "Athlete summary: season view per athlete, calculated live from Daily data.",
         "Test signals: latest result per athlete and test, against their own baseline.",
         "Alert quality: how well each scoring design finds disrupted days.",
-        "Daily data: one row per athlete per day (an Excel table, ready for a PivotTable).",
+        "Pivot - status and Pivot - load: PivotTables over Daily data.",
+        "Daily data: one row per athlete per day, as the Excel table DailyStatus.",
+        "",
+        "To refresh: run the pipeline again, or see excel/README.md in the project for Power Query.",
         "",
         "Scores support a conversation. They are not medical advice or clearance.",
     ]
@@ -100,6 +239,11 @@ def build_workbook(
     data = book.create_sheet("Daily data")
     _header(data, 1, [label for _, label in DAILY_COLUMNS])
     ordered = daily.sort_values(["athlete_id", "date"])
+    ordered = ordered.assign(
+        month=ordered["date"].dt.strftime("%Y-%m"),
+        lookup_key=[_lookup_key(a, d) for a, d in zip(ordered["athlete_id"], ordered["date"], strict=True)],
+    )
+    table_frame = ordered[[c for c, _ in DAILY_COLUMNS]].rename(columns=dict(DAILY_COLUMNS))
     for record in ordered[[c for c, _ in DAILY_COLUMNS]].itertuples(index=False):
         data.append([_value(v) for v in record])
     last = len(ordered) + 1
@@ -110,7 +254,7 @@ def build_workbook(
     table.tableStyleInfo = TableStyleInfo(name="TableStyleLight9", showRowStripes=True)
     data.add_table(table)
     data.freeze_panes = "C2"
-    _widths(data, [12, 11, 10, 8, 18, 36, 11, 9, 9, 10, 15, 9, 11])
+    _widths(data, [12, 11, 10, 8, 18, 36, 11, 9, 9, 10, 15, 9, 11, 9, 13])
 
     def span(column: str) -> str:
         letter = get_column_letter([c for c, _ in DAILY_COLUMNS].index(column) + 1)
@@ -191,6 +335,11 @@ def build_workbook(
     _header(signals, 1, [label for _, label, _ in columns])
     for record in latest[[c for c, _, _ in columns]].itertuples(index=False):
         signals.append([_value(v) for v in record])
+    signals.cell(row=1, column=11, value="Lookup key").fill = HEADER_FILL
+    signals.cell(row=1, column=11).font = HEADER_FONT
+    for row, record in enumerate(latest.itertuples(index=False), start=2):
+        signals.cell(row=row, column=11,
+                     value=f"{record.athlete_id}|{record.test_name}|{record.metric_name}|{record.side}")
     for column, (_, _, number_format) in enumerate(columns, start=1):
         if number_format:
             for row in range(2, len(latest) + 2):
@@ -200,9 +349,9 @@ def build_workbook(
             f"J2:J{len(latest) + 1}",
             CellIsRule(operator="equal", formula=[f'"{text}"'], fill=PatternFill("solid", bgColor=color)),
         )
-    signals.auto_filter.ref = f"A1:J{len(latest) + 1}"
+    signals.auto_filter.ref = f"A1:K{len(latest) + 1}"
     signals.freeze_panes = "B2"
-    _widths(signals, [11, 12, 11, 30, 10, 10, 13, 14, 22, 18])
+    _widths(signals, [11, 12, 11, 30, 10, 10, 13, 14, 22, 18, 44])
 
     # --- Alert quality -----------------------------------------------------------
     if methods is not None:
@@ -226,6 +375,11 @@ def build_workbook(
         quality.add_chart(chart, f"A{len(ordered_methods) + 4}")
         _widths(quality, [52, 18, 20, 22])
 
+    queue = action_queue(daily, as_of)
+    default_athlete = queue["athlete_id"].iloc[0] if len(queue) else roster["athlete_id"].iloc[0]
+    _athlete_lookup(book, 2, span, len(roster), len(latest), default_athlete, daily["date"].min(), as_of)
+    _pivot_sheets(book, table_frame)
+
     for sheet in book.worksheets:
         sheet.sheet_view.showGridLines = sheet.title == "Daily data"
         sheet.page_setup.orientation = "landscape"
@@ -241,15 +395,17 @@ def build(
     processed_dir: Path = PROCESSED_DIR,
     reports_dir: Path = REPORTS_DIR,
     output_path: Path | None = None,
+    as_of: pd.Timestamp | None = None,
 ) -> Path:
     daily = pd.read_csv(processed_dir / "daily_status.csv", parse_dates=["date"])
     tests = pd.read_csv(processed_dir / "testing_change_analysis.csv", parse_dates=["date"])
+    if as_of is not None:  # the workbook as it would have looked that day
+        daily, tests = daily[daily["date"] <= as_of], tests[tests["date"] <= as_of]
     comparison = reports_dir / "alert_quality" / "method_comparison.csv"
     methods = pd.read_csv(comparison) if comparison.exists() else None
     output_path = output_path or reports_dir / "performance_workbook.xlsx"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    build_workbook(daily, tests, methods).save(output_path)
-    return output_path
+    return save_reproducibly(build_workbook(daily, tests, methods), output_path)
 
 
 if __name__ == "__main__":
