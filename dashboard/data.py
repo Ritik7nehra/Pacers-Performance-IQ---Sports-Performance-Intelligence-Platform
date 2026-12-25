@@ -5,6 +5,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sqlite3
+import subprocess
+import sys
 from contextlib import closing
 from pathlib import Path
 
@@ -12,7 +14,16 @@ import pandas as pd
 import streamlit as st
 
 from src.config import load_config
-from src.paths import DATABASE_PATH, REPORTS_DIR
+from src.paths import DATABASE_PATH, REPORTS_DIR, ROOT
+
+
+@st.cache_resource(show_spinner="First start: building the synthetic data. This happens once and can take a minute.")
+def build_data() -> None:
+    """A hosted copy is a bare checkout: build the data and both warehouses on the first visit.
+
+    The resource cache makes visitors who arrive during the build wait for it instead of starting another.
+    """
+    subprocess.run([sys.executable, "-m", "src.run_pipeline", "--skip-analysis"], cwd=ROOT, check=True)
 
 
 @st.cache_data(show_spinner=False)

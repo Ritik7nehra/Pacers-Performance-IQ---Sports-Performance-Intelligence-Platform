@@ -81,6 +81,9 @@ The pipeline takes about two minutes on a recent laptop. `--quick` runs far fewe
 `outputs/quick_reports/` so it cannot overwrite the full results. A Docker setup is included but has not been built or tested:
 `docker compose up --build`, then open <http://localhost:8501>.
 
+To host the dashboard on Streamlit Community Cloud, set the main file to `dashboard/app.py` and Python to 3.12.
+No secrets are needed. The first visit builds the synthetic data before the first page appears.
+
 For development:
 
 ```bash
@@ -175,6 +178,8 @@ in [models/README.md](models/README.md), then run `python -m src.biomechanics.po
 - Precision is low because disrupted days are rare (2.7%). A flag means *ask*, not *decide*.
 - The Power BI project is generated and structurally tested, but has not been opened in Power BI Desktop.
 - GitHub Actions, Docker, the R script, the video script and the Power Query files have not been run.
+- The SQL workbench caps run time, rows and DuckDB's working memory, but not the size of a single value, so a
+  visitor to a hosted copy could write a query that makes it restart. It cannot read or change files.
 - A real deployment needs access control, consent, retention rules and prospective validation:
   see [validation and ethics](docs/VALIDATION_AND_ETHICS.md).
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -13,7 +14,7 @@ for location in (ROOT, Path(__file__).resolve().parent):
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from data import query  # noqa: E402
+from data import build_data, query  # noqa: E402
 from src.paths import DATABASE_PATH  # noqa: E402
 from src.reporting import theme  # noqa: E402
 
@@ -29,8 +30,11 @@ st.markdown(
 )
 
 if not DATABASE_PATH.exists():
-    st.error("The warehouse is missing. Run `python -m src.run_pipeline` from the project root.")
-    st.stop()
+    try:
+        build_data()
+    except subprocess.CalledProcessError:
+        st.error("Building the data failed. Run `python -m src.run_pipeline` from the project root to see why.")
+        st.stop()
 
 span = query("SELECT MIN(date) AS first, MAX(date) AS last FROM mart_daily_status")
 first, last = (pd.to_datetime(span.loc[0, column]).date() for column in ("first", "last"))

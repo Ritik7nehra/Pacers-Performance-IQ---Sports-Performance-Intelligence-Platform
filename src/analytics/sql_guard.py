@@ -4,7 +4,8 @@ Three independent limits, because a web text box is untrusted input:
 1. exactly one SELECT statement is accepted;
 2. the connection is read-only with external access disabled, so it cannot read
    or write files, load extensions or attach other databases;
-3. memory, rows and run time are capped.
+3. rows, run time and DuckDB's working memory are capped. A single very large value is built outside that
+   memory cap, so this limits mistakes rather than a determined visitor.
 """
 
 from __future__ import annotations
