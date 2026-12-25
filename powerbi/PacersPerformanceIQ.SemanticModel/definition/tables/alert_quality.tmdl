@@ -1,0 +1,41 @@
+table alert_quality
+
+	column method
+		dataType: string
+		sourceColumn: method
+		summarizeBy: none
+
+	column label
+		dataType: string
+		sourceColumn: label
+		summarizeBy: none
+
+	column average_precision
+		dataType: double
+		sourceColumn: average_precision
+		summarizeBy: none
+
+	column recall
+		dataType: double
+		sourceColumn: recall
+		summarizeBy: none
+
+	column precision
+		dataType: double
+		sourceColumn: precision
+		summarizeBy: none
+
+	column false_alerts_per_athlete_week
+		dataType: double
+		sourceColumn: false_alerts_per_athlete_week
+		summarizeBy: none
+
+	partition alert_quality = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "alert_quality.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"method", type text}, {"label", type text}, {"average_precision", type number}, {"recall", type number}, {"precision", type number}, {"false_alerts_per_athlete_week", type number}}, "en-US")
+				in
+				    Typed

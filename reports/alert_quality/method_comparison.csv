@@ -1,0 +1,12 @@
+method,label,average_precision,roc_auc,recall,precision,alert_rate,false_alerts_per_athlete_week,average_precision_ci_low,average_precision_ci_high,recall_ci_low,recall_ci_high,precision_ci_low,precision_ci_high
+original,Original pipeline,0.1647,0.8815,0.571,0.1541,0.0998,0.5915,0.1544,0.175,0.551,0.592,0.148,0.1601
+lagged_load,"Fix 1: yesterday's load, not today's",0.2337,0.8837,0.584,0.1586,0.0992,0.5847,0.2203,0.2465,0.564,0.6043,0.1523,0.165
+test_day_baseline,Fix 1+2: jump baseline from test days (shipped),0.2893,0.8973,0.648,0.1716,0.102,0.5929,0.2735,0.3063,0.629,0.6677,0.1646,0.1788
+combined_z,Tried: combine z-scores instead of averaging,0.2814,0.8951,0.6413,0.1696,0.1023,0.5959,0.2652,0.2981,0.6223,0.661,0.1624,0.1767
+no_load,Sensitivity: drop the load factor,0.3368,0.9141,0.7147,0.1899,0.1015,0.5768,0.3176,0.3576,0.6967,0.7323,0.1832,0.1967
+fresh_tests,Sensitivity: jump tests count on test day only,0.3344,0.9145,0.726,0.1931,0.1013,0.5729,0.3135,0.3567,0.7077,0.7447,0.1863,0.1999
+wellness_only,Sensitivity: self-report factors only,0.6346,0.9511,0.8737,0.2342,0.1003,0.5384,0.5997,0.6677,0.8587,0.8883,0.2281,0.2402
+max_z,Alternative: largest single deviation,0.1163,0.8614,0.511,0.1401,0.0988,0.5957,0.11,0.123,0.491,0.532,0.1337,0.1467
+team_cutoffs,"Alternative: team-wide cutoffs, no personal baseline",0.2441,0.8583,0.5543,0.1531,0.1101,0.6667,0.225,0.2639,0.5323,0.5773,0.1369,0.1699
+isolation_forest,Alternative: isolation forest (unsupervised),0.1302,0.8707,0.5113,0.1362,0.1008,0.6097,0.1239,0.1368,0.4923,0.5313,0.1312,0.141
+logistic,Upper reference: logistic regression (needs labels),0.6766,0.9706,0.892,0.2385,0.1007,0.5377,0.6408,0.7098,0.8803,0.9033,0.232,0.2445

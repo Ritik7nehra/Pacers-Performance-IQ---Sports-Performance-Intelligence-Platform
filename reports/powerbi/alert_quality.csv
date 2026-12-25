@@ -1,0 +1,12 @@
+method,label,average_precision,recall,precision,false_alerts_per_athlete_week
+original,Original pipeline,0.1647,0.571,0.1541,0.5915
+lagged_load,"Fix 1: yesterday's load, not today's",0.2337,0.584,0.1586,0.5847
+test_day_baseline,Fix 1+2: jump baseline from test days (shipped),0.2893,0.648,0.1716,0.5929
+combined_z,Tried: combine z-scores instead of averaging,0.2814,0.6413,0.1696,0.5959
+no_load,Sensitivity: drop the load factor,0.3368,0.7147,0.1899,0.5768
+fresh_tests,Sensitivity: jump tests count on test day only,0.3344,0.726,0.1931,0.5729
+wellness_only,Sensitivity: self-report factors only,0.6346,0.8737,0.2342,0.5384
+max_z,Alternative: largest single deviation,0.1163,0.511,0.1401,0.5957
+team_cutoffs,"Alternative: team-wide cutoffs, no personal baseline",0.2441,0.5543,0.1531,0.6667
+isolation_forest,Alternative: isolation forest (unsupervised),0.1302,0.5113,0.1362,0.6097
+logistic,Upper reference: logistic regression (needs labels),0.6766,0.892,0.2385,0.5377

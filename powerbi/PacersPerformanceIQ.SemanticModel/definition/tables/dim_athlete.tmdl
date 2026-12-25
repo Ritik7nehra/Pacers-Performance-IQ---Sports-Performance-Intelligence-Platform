@@ -1,0 +1,47 @@
+table dim_athlete
+
+	column athlete_id
+		dataType: string
+		isKey
+		sourceColumn: athlete_id
+		summarizeBy: none
+
+	column display_name
+		dataType: string
+		sourceColumn: display_name
+		summarizeBy: none
+
+	column position_group
+		dataType: string
+		sourceColumn: position_group
+		summarizeBy: none
+
+	column role_tier
+		dataType: string
+		sourceColumn: role_tier
+		summarizeBy: none
+
+	column dominant_side
+		dataType: string
+		sourceColumn: dominant_side
+		summarizeBy: none
+
+	column height_cm
+		dataType: double
+		sourceColumn: height_cm
+		summarizeBy: none
+
+	column mass_kg
+		dataType: double
+		sourceColumn: mass_kg
+		summarizeBy: none
+
+	partition dim_athlete = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_athlete.csv"), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"athlete_id", type text}, {"display_name", type text}, {"position_group", type text}, {"role_tier", type text}, {"dominant_side", type text}, {"height_cm", type number}, {"mass_kg", type number}}, "en-US")
+				in
+				    Typed

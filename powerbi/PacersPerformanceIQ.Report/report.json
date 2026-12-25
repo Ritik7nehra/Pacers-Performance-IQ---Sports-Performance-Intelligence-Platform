@@ -1,0 +1,61 @@
+{
+  "config": "{\"version\": \"5.43\", \"activeSectionIndex\": 0}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "name": "ReportSection0",
+      "displayName": "Morning board",
+      "displayOption": 1,
+      "ordinal": 0,
+      "config": "{}",
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "visualContainers": []
+    },
+    {
+      "name": "ReportSection1",
+      "displayName": "Athlete 360",
+      "displayOption": 1,
+      "ordinal": 1,
+      "config": "{}",
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "visualContainers": []
+    },
+    {
+      "name": "ReportSection2",
+      "displayName": "Testing lab",
+      "displayOption": 1,
+      "ordinal": 2,
+      "config": "{}",
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "visualContainers": []
+    },
+    {
+      "name": "ReportSection3",
+      "displayName": "Performance bridge",
+      "displayOption": 1,
+      "ordinal": 3,
+      "config": "{}",
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "visualContainers": []
+    },
+    {
+      "name": "ReportSection4",
+      "displayName": "Alert quality",
+      "displayOption": 1,
+      "ordinal": 4,
+      "config": "{}",
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "visualContainers": []
+    }
+  ]
+}

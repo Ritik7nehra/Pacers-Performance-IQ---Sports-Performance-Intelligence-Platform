@@ -1,0 +1,23 @@
+relationship 8c776750-fd2b-5fc3-b37a-483f93ad5cb5
+	fromColumn: fct_daily_readiness.athlete_id
+	toColumn: dim_athlete.athlete_id
+
+relationship 2db793da-b3ec-599c-8c10-18a1efb1c577
+	fromColumn: fct_daily_readiness.date
+	toColumn: dim_date.date
+
+relationship 8198cb46-369f-57ba-8c14-d3ed9cd818c5
+	fromColumn: fct_test_change.athlete_id
+	toColumn: dim_athlete.athlete_id
+
+relationship ea54d9fb-44c0-5868-9d7e-1966486343d3
+	fromColumn: fct_test_change.date
+	toColumn: dim_date.date
+
+relationship b6582f1a-a883-59e0-abf3-116a0607e4bb
+	fromColumn: fct_player_game.athlete_id
+	toColumn: dim_athlete.athlete_id
+
+relationship 254defad-18f5-5b3a-9479-c967c008acf4
+	fromColumn: fct_player_game.date
+	toColumn: dim_date.date

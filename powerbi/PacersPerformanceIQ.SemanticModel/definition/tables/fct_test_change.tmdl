@@ -1,0 +1,77 @@
+table fct_test_change
+
+	/// Test results with enough history to judge.
+	measure 'Evaluated sessions' = CALCULATE(COUNTROWS(fct_test_change), fct_test_change[change_signal] <> "Building baseline")
+		formatString: #,0
+		displayFolder: Testing
+
+	/// Results outside the athlete's prediction interval.
+	measure 'Real changes' = CALCULATE(COUNTROWS(fct_test_change), fct_test_change[exceeds_threshold] = 1) + 0
+		formatString: #,0
+		displayFolder: Testing
+
+	/// Should sit near 10% when nothing is happening.
+	measure 'Real change rate' = DIVIDE([Real changes], [Evaluated sessions])
+		formatString: 0.0%
+		displayFolder: Testing
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		sourceColumn: date
+		summarizeBy: none
+
+	column athlete_id
+		dataType: string
+		sourceColumn: athlete_id
+		summarizeBy: none
+
+	column test_name
+		dataType: string
+		sourceColumn: test_name
+		summarizeBy: none
+
+	column metric_name
+		dataType: string
+		sourceColumn: metric_name
+		summarizeBy: none
+
+	column side
+		dataType: string
+		sourceColumn: side
+		summarizeBy: none
+
+	column session_mean
+		dataType: double
+		sourceColumn: session_mean
+		summarizeBy: none
+
+	column baseline_mean
+		dataType: double
+		sourceColumn: baseline_mean
+		summarizeBy: none
+
+	column performance_change_pct
+		dataType: double
+		sourceColumn: performance_change_pct
+		summarizeBy: none
+
+	column change_signal
+		dataType: string
+		sourceColumn: change_signal
+		summarizeBy: none
+
+	column exceeds_threshold
+		dataType: int64
+		sourceColumn: exceeds_threshold
+		summarizeBy: none
+
+	partition fct_test_change = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_test_change.csv"), [Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"date", type date}, {"athlete_id", type text}, {"test_name", type text}, {"metric_name", type text}, {"side", type text}, {"session_mean", type number}, {"baseline_mean", type number}, {"performance_change_pct", type number}, {"change_signal", type text}, {"exceeds_threshold", Int64.Type}}, "en-US")
+				in
+				    Typed

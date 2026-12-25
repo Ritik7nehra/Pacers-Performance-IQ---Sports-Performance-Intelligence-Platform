@@ -1,0 +1,11 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+ref table dim_athlete
+ref table dim_date
+ref table fct_daily_readiness
+ref table fct_test_change
+ref table fct_player_game
+ref table alert_quality

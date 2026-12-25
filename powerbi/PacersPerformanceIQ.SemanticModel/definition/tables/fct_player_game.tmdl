@@ -1,0 +1,92 @@
+table fct_player_game
+
+	/// Appearances.
+	measure 'Player games' = COUNTROWS(fct_player_game)
+		formatString: #,0
+		displayFolder: Performance
+
+	/// Descriptive index, not a causal measure.
+	measure 'Performance per 36' = AVERAGE(fct_player_game[performance_index_per36])
+		formatString: 0.0
+		displayFolder: Performance
+
+	/// Unweighted mean of game-level effective field-goal percentage.
+	measure 'Mean game eFG' = AVERAGE(fct_player_game[efg_pct])
+		formatString: 0.0%
+		displayFolder: Performance
+
+	column game_id
+		dataType: string
+		sourceColumn: game_id
+		summarizeBy: none
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		sourceColumn: date
+		summarizeBy: none
+
+	column athlete_id
+		dataType: string
+		sourceColumn: athlete_id
+		summarizeBy: none
+
+	column location
+		dataType: string
+		sourceColumn: location
+		summarizeBy: none
+
+	column minutes
+		dataType: double
+		sourceColumn: minutes
+		summarizeBy: none
+
+	column points
+		dataType: double
+		sourceColumn: points
+		summarizeBy: none
+
+	column assists
+		dataType: double
+		sourceColumn: assists
+		summarizeBy: none
+
+	column rebounds
+		dataType: double
+		sourceColumn: rebounds
+		summarizeBy: none
+
+	column turnovers
+		dataType: double
+		sourceColumn: turnovers
+		summarizeBy: none
+
+	column efg_pct
+		dataType: double
+		sourceColumn: efg_pct
+		summarizeBy: none
+
+	column performance_index_per36
+		dataType: double
+		sourceColumn: performance_index_per36
+		summarizeBy: none
+
+	column readiness_score
+		dataType: double
+		sourceColumn: readiness_score
+		summarizeBy: none
+
+	column readiness_status
+		dataType: string
+		sourceColumn: readiness_status
+		summarizeBy: none
+
+	partition fct_player_game = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_player_game.csv"), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"game_id", type text}, {"date", type date}, {"athlete_id", type text}, {"location", type text}, {"minutes", type number}, {"points", type number}, {"assists", type number}, {"rebounds", type number}, {"turnovers", type number}, {"efg_pct", type number}, {"performance_index_per36", type number}, {"readiness_score", type number}, {"readiness_status", type text}}, "en-US")
+				in
+				    Typed

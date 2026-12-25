@@ -1,0 +1,23 @@
+scenario,method,label,average_precision,recall,precision
+Athletes differ,original,Original pipeline,0.1647,0.571,0.1541
+Athletes differ,lagged_load,"Fix 1: yesterday's load, not today's",0.2337,0.584,0.1586
+Athletes differ,test_day_baseline,Fix 1+2: jump baseline from test days (shipped),0.2893,0.648,0.1716
+Athletes differ,combined_z,Tried: combine z-scores instead of averaging,0.2814,0.6413,0.1696
+Athletes differ,no_load,Sensitivity: drop the load factor,0.3368,0.7147,0.1899
+Athletes differ,fresh_tests,Sensitivity: jump tests count on test day only,0.3344,0.726,0.1931
+Athletes differ,wellness_only,Sensitivity: self-report factors only,0.6346,0.8737,0.2342
+Athletes differ,max_z,Alternative: largest single deviation,0.1163,0.511,0.1401
+Athletes differ,team_cutoffs,"Alternative: team-wide cutoffs, no personal baseline",0.2441,0.5543,0.1531
+Athletes differ,isolation_forest,Alternative: isolation forest (unsupervised),0.1302,0.5113,0.1362
+Athletes differ,logistic,Upper reference: logistic regression (needs labels),0.6766,0.892,0.2385
+Athletes identical,original,Original pipeline,0.1837,0.614,0.1669
+Athletes identical,lagged_load,"Fix 1: yesterday's load, not today's",0.2586,0.6227,0.1683
+Athletes identical,test_day_baseline,Fix 1+2: jump baseline from test days (shipped),0.3184,0.6987,0.1828
+Athletes identical,combined_z,Tried: combine z-scores instead of averaging,0.3105,0.6907,0.1799
+Athletes identical,no_load,Sensitivity: drop the load factor,0.375,0.7603,0.2043
+Athletes identical,fresh_tests,Sensitivity: jump tests count on test day only,0.3706,0.7743,0.2071
+Athletes identical,wellness_only,Sensitivity: self-report factors only,0.7532,0.9317,0.2515
+Athletes identical,max_z,Alternative: largest single deviation,0.1284,0.5527,0.1492
+Athletes identical,team_cutoffs,"Alternative: team-wide cutoffs, no personal baseline",0.5069,0.8117,0.217
+Athletes identical,isolation_forest,Alternative: isolation forest (unsupervised),0.1462,0.561,0.1509
+Athletes identical,logistic,Upper reference: logistic regression (needs labels),0.8086,0.9533,0.2559

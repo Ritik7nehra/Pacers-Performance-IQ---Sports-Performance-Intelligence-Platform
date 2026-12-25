@@ -1,0 +1,6 @@
+model,mae,rmse,mae_gain_vs_baseline,gain_ci_low,gain_ci_high,predictions
+Ridge regression,0.6201,0.78988,0.00042,-0.00552,0.00647,2275
+Athlete's own 28-day median,0.62051,0.79303,0.0,0.0,0.0,2275
+Random forest,0.62942,0.80122,-0.00891,-0.01608,-0.00169,2275
+Gradient boosting,0.63347,0.80498,-0.01296,-0.02108,-0.0053,2275
+Yesterday's value,0.84774,1.08568,-0.22723,-0.25229,-0.20375,2275

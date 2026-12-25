@@ -1,0 +1,10 @@
+feature,mae_increase_when_shuffled,sd
+fatigue_median_28d,0.34147,0.02234
+load_7d_mean,0.00901,0.00407
+load_3d_mean,0.00562,0.00524
+fatigue_prior,0.00065,0.0015
+game_today,0.0006,0.00053
+soreness_prior,0.0002,0.00026
+sleep_prior,-0.00075,0.00134
+load_prior_day,-0.00127,0.00106
+away_today,-0.00185,0.00077
