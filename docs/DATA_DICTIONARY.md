@@ -67,33 +67,63 @@ Long-format repeated trials.
 | `pose_confidence` | Mean model visibility/confidence for selected landmarks |
 | `clinical_use` | Explicit screening-only label |
 
+## `fact_game_performance`
+
+One row per athlete per game: `minutes`, `points`, `assists`, `rebounds`, `turnovers`, `deflections`, `efg_pct`,
+`usage_rate`, `estimated_possessions`, `performance_index_per36`.
+
+## `dim_game` and `dim_date`
+
+`dim_game`: `game_id`, `date`, `opponent_code`, `location`, `game_number`. `dim_date`: calendar attributes and
+`is_game_day`.
+
 ## `mart_daily_status`
+
+One row per athlete per day, describing the morning of that day.
 
 | Field | Meaning |
 |---|---|
-| `load_7d_sum` | Rolling seven-day external-load sum |
-| `load_7d_mean`, `load_28d_mean` | Rolling context values |
+| `load_prior_day_au` | Yesterday's external load |
+| `load_7d_sum`, `load_7d_mean`, `load_28d_mean` | Rolling load ending yesterday |
 | `exposure_ratio_7d_to_28d` | Descriptive recent-to-longer load ratio; not an injury-risk probability |
-| `*_z` | Robust deviation from prior 28 observations |
-| `baseline_observations` | Number of prior daily records |
-| `readiness_score` | Explainable communication score from 0–100 |
-| `readiness_status` | Building baseline, Normal, Monitor, or Discuss |
-| `top_contributing_factor` | Largest weighted concern component |
-| `data_confidence` | High, Medium, or Low based on questionnaire and test recency |
-| `action_note` | Human-review workflow, never an automated clearance decision |
+| `load_z`, `sleep_z`, `fatigue_z`, `soreness_z` | Robust deviation from the previous 28 days |
+| `cmj_z`, `rsi_z` | Robust deviation from the previous 12 test days; blank when the test has expired |
+| `cmj_test_date`, `days_since_cmj` | Which jump test is showing and how old it is |
+| `baseline_observations` | Earlier complete surveys |
+| `readiness_score` | 0-100 communication aid; blank while building a baseline |
+| `readiness_status` | Normal, Monitor, Discuss or Building baseline |
+| `top_contributing_factor` | Largest weighted concern |
+| `weighted_penalty` | Weighted concern before conversion to points |
+| `data_confidence` | High, Medium or Low, from survey completeness and test age |
+| `action_note` | Suggested next step for staff |
 
 ## `mart_test_change`
 
 | Field | Meaning |
 |---|---|
-| `session_mean`, `session_sd`, `session_cv_pct` | Trial summary and within-session variability |
-| `baseline_mean_28d`, `baseline_sd_28d` | Prior 28-day test context |
-| `typical_error_estimate` | Median recent within-session SD |
-| `smallest_worthwhile_change_demo` | 0.2 × recent between-session SD demonstration |
-| `signal_threshold` | Larger of typical error and SWC demo |
-| `performance_change_pct` | Direction-adjusted change; positive is better |
-| `change_signal` | Building baseline, Stable, Improved, or Declined |
+| `session_mean`, `session_sd`, `trial_count`, `session_cv_pct` | This session's trials |
+| `baseline_observations` | Earlier sessions used, up to 8 |
+| `baseline_mean`, `baseline_sd` | Mean and SD of those session means |
+| `typical_error_estimate` | Median within-session SD of those sessions |
+| `smallest_worthwhile_change` | 0.2 × baseline SD |
+| `signal_threshold` | Distance from baseline needed to count (90% prediction interval) |
+| `raw_change`, `raw_change_pct` | Signed difference from baseline |
+| `performance_change_pct` | Same, with the sign set so positive is better |
+| `change_signal` | Improved, Stable, Declined or Building baseline |
+| `exceeds_threshold` | 1 when improved or declined |
 
-## `mart_game_readiness`
+## Other marts
 
-Joins game outcomes to same-day monitoring context. It is intended for descriptive exploration and software demonstration only.
+`mart_team_daily` (team roll-up per day), `mart_test_session`, `mart_test_reliability` (within-session CV by
+position), `mart_movement_session`, `mart_game_readiness` (each game joined to that morning's readiness),
+`audit_data_quality` and `meta_data_catalog`.
+
+## dbt marts (`warehouse.duckdb`)
+
+`marts.dim_athlete`, `marts.dim_date`, `marts.fct_daily_readiness`, `marts.fct_test_session`,
+`marts.fct_player_game`, `marts.mart_team_daily`. Column tests are declared in `dbt/models/marts/_marts.yml`.
+
+## Simulator answer key
+
+`data/ground_truth/ground_truth_events.csv`: the athlete-days that were deliberately disrupted. Used only to
+evaluate alerts; the pipeline never reads it.

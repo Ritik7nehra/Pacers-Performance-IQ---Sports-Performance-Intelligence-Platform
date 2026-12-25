@@ -6,6 +6,19 @@ Injury labels are sparse, definitions vary, athlete exposure changes, and false 
 
 This project therefore uses the language **Normal / Monitor / Discuss** and never **safe / unsafe**, **cleared / not cleared**, or **injury likely**.
 
+## What has been checked so far (synthetic data only)
+
+| Item | Status |
+|---|---|
+| Keys, required fields, ranges and cross-table references | Automated on every run |
+| Baselines exclude the current and future observations | Automated test |
+| Alert burden and false positives against known disruptions | Measured; see the Alert quality page |
+| Sensitivity to factors, test age and combination method | Measured; see `reports/alert_quality/` |
+| Within-session CV and ICC | Measured |
+| Within- against between-athlete effects | Measured |
+| Sensitivity to baseline window and weights | Not yet done |
+| Expert review of false positives, day-to-day reliability, movement validation | Needs real data and people |
+
 ## Analytical validation plan
 
 ### Data pipeline

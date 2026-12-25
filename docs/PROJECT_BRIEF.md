@@ -73,6 +73,9 @@ The application provides one morning review workflow:
 - Measurement-aware change detection
 - MediaPipe movement-video pipeline
 - SQLite warehouse and SQL views
+- DuckDB and dbt models, data contracts and a SQL question library
+- Alert-quality evaluation, statistics and forecast validation
+- Excel, PDF and Power BI outputs; tests, CI and Docker
 - Streamlit and static HTML dashboards
 - R reliability script
 - Automated checks
@@ -86,4 +89,4 @@ The application provides one morning review workflow:
 - Practice-plan recommendation simulator with human approval
 - Role-based access, audit logging, encrypted storage, and cloud deployment
 - Scheduled data orchestration with Dagster or Airflow
-- Automated PDF morning report for approved recipients
+- Scheduled, access-controlled delivery of the morning report to approved recipients
