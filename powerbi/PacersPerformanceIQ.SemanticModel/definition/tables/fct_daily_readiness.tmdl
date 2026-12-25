@@ -1,0 +1,150 @@
+table fct_daily_readiness
+
+	/// Most recent morning in the current filter.
+	measure 'Latest date' = MAX(fct_daily_readiness[date])
+		formatString: dd mmm yyyy
+		displayFolder: Morning
+
+	/// Athletes in Discuss on the latest morning.
+	measure 'Discuss today' =
+			VAR d = [Latest date]
+			RETURN CALCULATE(DISTINCTCOUNT(fct_daily_readiness[athlete_id]), fct_daily_readiness[date] = d, fct_daily_readiness[readiness_status] = "Discuss") + 0
+		formatString: 0
+		displayFolder: Morning
+
+	/// Athletes in Monitor on the latest morning.
+	measure 'Monitor today' =
+			VAR d = [Latest date]
+			RETURN CALCULATE(DISTINCTCOUNT(fct_daily_readiness[athlete_id]), fct_daily_readiness[date] = d, fct_daily_readiness[readiness_status] = "Monitor") + 0
+		formatString: 0
+		displayFolder: Morning
+
+	/// Average score; days still building a baseline are blank and excluded.
+	measure 'Mean readiness' = AVERAGE(fct_daily_readiness[readiness_score])
+		formatString: 0.0
+		displayFolder: Morning
+
+	/// Share of athlete-days with a completed wellness survey.
+	measure 'Survey completion' = AVERAGE(fct_daily_readiness[survey_complete])
+		formatString: 0.0%
+		displayFolder: Data quality
+
+	/// Athlete-days with enough history to score.
+	measure 'Scored athlete-days' = CALCULATE(COUNTROWS(fct_daily_readiness), fct_daily_readiness[readiness_status] <> "Building baseline")
+		formatString: #,0
+		displayFolder: Alerts
+
+	/// Athlete-days in Monitor or Discuss.
+	measure 'Flagged athlete-days' = CALCULATE(COUNTROWS(fct_daily_readiness), fct_daily_readiness[readiness_status] IN {"Monitor", "Discuss"})
+		formatString: #,0
+		displayFolder: Alerts
+
+	/// Share of scored athlete-days that were flagged.
+	measure 'Alert rate' = DIVIDE([Flagged athlete-days], [Scored athlete-days])
+		formatString: 0.0%
+		displayFolder: Alerts
+
+	/// Alert rate over the last seven days.
+	measure 'Alert rate 7d' =
+			VAR d = [Latest date]
+			RETURN CALCULATE([Alert rate], DATESINPERIOD(dim_date[date], d, -7, DAY))
+		formatString: 0.0%
+		displayFolder: Alerts
+
+	/// Alert rate over the seven days before that.
+	measure 'Alert rate prior 7d' =
+			VAR d = [Latest date]
+			RETURN CALCULATE([Alert rate], DATESINPERIOD(dim_date[date], d - 7, -7, DAY))
+		formatString: 0.0%
+		displayFolder: Alerts
+
+	/// Week-over-week change in alert rate.
+	measure 'Alert rate change' = [Alert rate 7d] - [Alert rate prior 7d]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Alerts
+
+	/// Total external load (AU).
+	measure 'External load' = SUM(fct_daily_readiness[external_load_au])
+		formatString: #,0
+		displayFolder: Load
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		sourceColumn: date
+		summarizeBy: none
+
+	column athlete_id
+		dataType: string
+		sourceColumn: athlete_id
+		summarizeBy: none
+
+	column session_type
+		dataType: string
+		sourceColumn: session_type
+		summarizeBy: none
+
+	column readiness_score
+		dataType: double
+		sourceColumn: readiness_score
+		summarizeBy: none
+
+	column readiness_status
+		dataType: string
+		sourceColumn: readiness_status
+		summarizeBy: none
+
+	column top_contributing_factor
+		dataType: string
+		sourceColumn: top_contributing_factor
+		summarizeBy: none
+
+	column data_confidence
+		dataType: string
+		sourceColumn: data_confidence
+		summarizeBy: none
+
+	column sleep_hours
+		dataType: double
+		sourceColumn: sleep_hours
+		summarizeBy: none
+
+	column fatigue_1_10
+		dataType: double
+		sourceColumn: fatigue_1_10
+		summarizeBy: none
+
+	column soreness_1_10
+		dataType: double
+		sourceColumn: soreness_1_10
+		summarizeBy: none
+
+	column survey_complete
+		dataType: int64
+		sourceColumn: survey_complete
+		summarizeBy: none
+
+	column external_load_au
+		dataType: double
+		sourceColumn: external_load_au
+		summarizeBy: none
+
+	column load_7d_sum
+		dataType: double
+		sourceColumn: load_7d_sum
+		summarizeBy: none
+
+	column jump_height_cm
+		dataType: double
+		sourceColumn: jump_height_cm
+		summarizeBy: none
+
+	partition fct_daily_readiness = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_daily_readiness.csv"), [Delimiter=",", Columns=14, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"date", type date}, {"athlete_id", type text}, {"session_type", type text}, {"readiness_score", type number}, {"readiness_status", type text}, {"top_contributing_factor", type text}, {"data_confidence", type text}, {"sleep_hours", type number}, {"fatigue_1_10", type number}, {"soreness_1_10", type number}, {"survey_complete", Int64.Type}, {"external_load_au", type number}, {"load_7d_sum", type number}, {"jump_height_cm", type number}}, "en-US")
+				in
+				    Typed

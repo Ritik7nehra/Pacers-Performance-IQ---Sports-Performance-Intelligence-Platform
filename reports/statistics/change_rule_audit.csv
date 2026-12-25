@@ -1,0 +1,9 @@
+rule,test_name,sessions,evaluable,flagged,flag_rate_pct
+"Original: 28 days, max(typical error, 0.2 SD)",CMJ,4200,3975,2213,55.7
+"Original: 28 days, max(typical error, 0.2 SD)",COD505,210,0,0,
+"Original: 28 days, max(typical error, 0.2 SD)",IMTP,105,0,0,
+"Original: 28 days, max(typical error, 0.2 SD)",Sprint10m,105,0,0,
+"Current: last 8 sessions, 90% prediction interval",CMJ,4200,3975,390,9.8
+"Current: last 8 sessions, 90% prediction interval",COD505,210,120,12,10.0
+"Current: last 8 sessions, 90% prediction interval",IMTP,105,60,6,10.0
+"Current: last 8 sessions, 90% prediction interval",Sprint10m,105,60,7,11.7

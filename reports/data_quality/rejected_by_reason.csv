@@ -1,0 +1,16 @@
+source,reason,rows
+game_performance,exact_duplicate,10
+game_performance,unknown_athlete,5
+game_performance,unknown_game,5
+movement_trials,exact_duplicate,4
+movement_trials,out_of_range,4
+sessions,exact_duplicate,37
+sessions,out_of_range,7
+testing_long,exact_duplicate,135
+testing_long,non_numeric_value,34
+testing_long,out_of_range,34
+wellness,date_outside_season,7
+wellness,exact_duplicate,30
+wellness,superseded_version,30
+wellness,unknown_athlete,14
+wellness,unparseable_date,7

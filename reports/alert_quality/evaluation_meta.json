@@ -1,0 +1,33 @@
+{
+  "heterogeneity": 1.0,
+  "alert_budget": 0.1,
+  "tuning_seasons": 20,
+  "evaluation_seasons": 40,
+  "base_rate": 0.02676660210992619,
+  "calibration": {
+    "monitor_penalty": 1.043035407493842,
+    "discuss_penalty": 1.6027657592100653,
+    "points_per_unit": 19.174804475770472,
+    "monitor_threshold": 69.26727994668718,
+    "original_pipeline_on_evaluation": {
+      "alert_rate": 0.1071,
+      "recall": 0.5983,
+      "precision": 0.1504,
+      "false_alerts_per_athlete_week": 0.6377
+    },
+    "configured_thresholds_on_evaluation": {
+      "alert_rate": 0.0997,
+      "recall": 0.6423,
+      "precision": 0.1741,
+      "false_alerts_per_athlete_week": 0.5778
+    }
+  },
+  "logistic_weights": {
+    "sleep": 0.825,
+    "fatigue": 1.572,
+    "soreness": 1.165,
+    "cmj": 0.125,
+    "rsi": 0.094,
+    "load": -0.141
+  }
+}

@@ -1,0 +1,48 @@
+name: ppiq
+version: "2.0.0"
+profile: ppiq
+require-dbt-version: [">=1.10.5", "<2.0.0"]
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target"]
+
+# Defaults mirror config/settings.yaml. tests/test_dbt_project.py fails if they drift,
+# and src/run_pipeline.py passes the live values with --vars.
+vars:
+  baseline_window_days: 28
+  minimum_baseline_observations: 10
+  test_baseline_sessions: 12
+  minimum_test_baseline: 6
+  test_forward_fill_days: 7
+  test_signal_max_age_days: 7
+  robust_z_cap: 6.0
+  points_per_unit: 19.0
+  normal_threshold: 80
+  monitor_threshold: 69
+  weight_sleep: 0.15
+  weight_fatigue: 0.15
+  weight_soreness: 0.15
+  weight_cmj: 0.25
+  weight_rsi: 0.15
+  weight_load: 0.15
+  movement_minimum_pose_confidence: 0.80
+  movement_discuss_below: 70
+  movement_monitor_below: 82
+
+models:
+  ppiq:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+# Test arguments are nested under `arguments:`; dbt 1.10 needs this opt-in, later versions default to it.
+flags:
+  require_generic_test_arguments_property: true

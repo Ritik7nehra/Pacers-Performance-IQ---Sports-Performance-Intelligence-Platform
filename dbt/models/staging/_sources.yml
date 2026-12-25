@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: clean
+    description: Synthetic source tables after src/quality/cleaning.py. See docs/DATA_FLOW.md.
+    config:
+      external_location: "read_csv('{{ env_var('PPIQ_CLEAN_DIR', 'data/clean') }}/{name}.csv', header = true, sample_size = -1)"
+    tables:
+      - name: athletes
+      - name: schedule
+      - name: sessions
+      - name: wellness
+      - name: testing_long
+      - name: movement_trials
+      - name: game_performance
+
+  - name: python
+    description: Output of the pandas pipeline, used only to reconcile the two implementations.
+    config:
+      external_location: "read_csv('{{ env_var('PPIQ_PROCESSED_DIR', 'data/processed') }}/{name}.csv', header = true, sample_size = -1)"
+    tables:
+      - name: daily_status
+      - name: movement_session_summary
+      - name: game_readiness

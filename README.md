@@ -1,732 +1,150 @@
-# 🏀 Pacers Performance IQ
+# Pacers Performance IQ
 
-### Integrated Athlete Readiness, Testing, Movement and Basketball Performance Intelligence Platform
+**Which athletes should performance staff talk to this morning, and how often is that list right?**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
-[![SQL](https://img.shields.io/badge/SQL-SQLite-lightgrey)](https://www.sqlite.org/)
-[![R](https://img.shields.io/badge/R-Statistical%20Analysis-blue)](https://www.r-project.org/)
-[![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-red)](https://streamlit.io/)
-[![MediaPipe](https://img.shields.io/badge/Computer%20Vision-MediaPipe-orange)](https://developers.google.com/mediapipe)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+An analytics project on a simulated basketball season: messy source files, cleaning, a SQL warehouse, a daily alert
+list whose accuracy is measured, and a dashboard and staff reports on top.
 
-**Pacers Performance IQ** is an end-to-end basketball sports-performance intelligence platform designed to support daily athlete monitoring, physical testing, movement assessment, game-performance analysis and communication between sports-performance staff.
+**[Open the live dashboard](https://ritik7nehra-pacers-performance-iq---sports-dashboardapp-prcwfh.streamlit.app/)**
+(an idle app may take a moment to wake) ·
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-The platform combines:
+> **Unofficial portfolio project by Ritik Nehra.** Not affiliated with the Indiana Pacers, Pacers Sports &
+> Entertainment or the NBA. All data is **synthetic**. Nothing here is medical advice, an injury prediction or a
+> participation decision.
 
-* Athlete workload data
-* Wellness and readiness questionnaires
-* Countermovement jump testing
-* Sprint and change-of-direction testing
-* Strength testing
-* Markerless movement analysis
-* Basketball game-performance data
-* SQL data engineering
-* Python and R analytics
-* Interactive dashboards
+![Morning board](docs/screenshots/morning.png)
 
-> **Disclaimer:** This is an unofficial portfolio project created by **Ritik Nehra**. It is not affiliated with the Indiana Pacers, Pacers Sports & Entertainment or the NBA. All athlete-monitoring, testing, wellness and movement data in this repository are synthetic and de-identified.
+## Results
 
----
+An audit of the first version found that the "morning" score used training that had not happened yet, and counted
+one jump test as up to eight observations. Both are fixed. Measured on 40 simulated seasons that set no threshold:
 
-## 📌 Project Objective
+| Held-out seasons | Before | After |
+|---|---:|---:|
+| Athlete-days flagged | 11% | 10% |
+| Disrupted days caught | 60% | 64% |
+| Flags that were right | 15% | 17% |
+| False flags per athlete per week | 0.64 | 0.58 |
+| Ranking quality (average precision) | 0.16 | 0.29 |
 
-The platform is designed to answer one important daily question:
+- The old test-change rule called **56%** of jump sessions a real change. The new one flags about **10%** and covers
+  every test type.
+- Some things did **not** work: no forecasting model beat an athlete's own 28-day median, combining z-scores did not
+  help, and one season is too short to see the planted link between recovery and shooting.
 
-> **Which athletes need attention today, what changed, how confident are we in the signal and what should the performance staff examine next?**
+[Executive summary](reports/EXECUTIVE_SUMMARY.md) · [Audit](docs/AUDIT.md) · [Methodology](docs/METHODOLOGY.md)
 
-The system provides decision support for sports-performance professionals.
+## Questions it answers
 
-It does **not** provide:
+| Question | Where to look |
+|---|---|
+| Who needs a conversation today, and why? | Morning board · [query 01](sql/analysis/01_morning_action_queue.sql) |
+| What changed for this athlete? | Athlete 360 |
+| Who has been flagged several days running? | [Query 02](sql/analysis/02_alert_streaks.sql) (gaps and islands) |
+| Is this jump result a real change? | Testing lab |
+| How often is the list right? | Alert quality |
+| What was wrong with the source data? | Data quality · [data flow](docs/DATA_FLOW.md) |
+| Does readiness move with game output? | Performance bridge |
 
-* Medical diagnoses
-* Injury predictions
-* Return-to-play clearance
-* Participation decisions
-* Automated medical recommendations
+The [SQL library](sql/analysis/) has 19 such questions, and the dashboard's SQL workbench runs them.
 
----
+## Skills shown
 
-## 🚀 Why This Project Is Different
+| Area | Evidence |
+|---|---|
+| SQL and modelling | Window functions, pivots, gaps and islands; a [measured speed-up](docs/QUERY_OPTIMIZATION.md); keyed [SQLite schema](sql/01_schema.sql); tested [dbt models](dbt/); [table grains and diagrams](docs/DATA_MODEL.md) |
+| Cleaning and quality | Rejected-row log, [data contracts](src/quality/contracts.py), SQL and pandas reconciled row by row |
+| Statistics | Reliability and minimal detectable change, mixed models, multiple-testing correction, power analysis, walk-forward validation |
+| Reporting | Streamlit, [Excel workbook](excel/) with PivotTables and XLOOKUP, PDF and [weekly report](reports/WEEKLY_REPORT.md), generated [Power BI model](powerbi/) and Power Query files (see Limits) |
+| Engineering | One-command pipeline, tests, CI, Docker |
 
-Most public basketball analytics projects focus on:
-
-* Shot charts
-* Player rankings
-* Team comparisons
-* Game predictions
-* Box-score analysis
-
-Pacers Performance IQ models the broader responsibilities of a professional sports-performance intelligence department.
-
-The platform:
-
-* Integrates workload, wellness, athlete testing, biomechanics and game data.
-* Compares athletes with their own recent baselines.
-* Evaluates whether testing changes exceed normal measurement noise.
-* Produces an explainable performance-staff action queue.
-* Displays confidence and data-quality indicators.
-* Connects pregame readiness with game performance without claiming causation.
-* Tracks data quality, privacy classification and analytical limitations.
-
----
-
-## 🎯 Skills Demonstrated
-
-| Skill Area                           | Project Evidence                                                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Sports performance analytics         | Individual athlete baselines, readiness monitoring, internal and external load, rolling exposure trends and game-performance context |
-| Athlete testing and evaluation       | CMJ, 10-meter sprint, 505 change of direction, IMTP-style testing, trial CV, typical error and meaningful-change signals             |
-| Biomechanics and movement assessment | MediaPipe and OpenCV video analysis, joint-angle extraction, landing asymmetry, trunk lean and pose-confidence filtering             |
-| Data visualization                   | Interactive Streamlit dashboard and standalone HTML executive dashboard                                                              |
-| SQL                                  | Indexed SQLite warehouse, fact tables, analytical marts, reusable views and data-quality queries                                     |
-| Python                               | ETL, synthetic data generation, feature engineering, statistics, computer vision, visualization and automated testing                |
-| R                                    | ICC, CV, SEM, typical error and reliability visualizations                                                                           |
-| Communication                        | Explainable staff notes, reason codes, confidence labels, action queues and limitations                                              |
-| Data governance                      | Synthetic data classification, data-quality auditing, privacy notes and responsible-use documentation                                |
-
----
-
-## 🏗️ System Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Session Load and Tracking] --> E[Python Ingestion and Validation]
-    B[Wellness Questionnaires] --> E
-    C[Athlete Testing Trials] --> E
-    D[Standardized Movement Video] --> V[MediaPipe Pose Pipeline]
-    V --> E
-    G[Public or Synthetic Game Data] --> E
-
-    E --> W[(SQLite Analytics Warehouse)]
-
-    W --> F[Individual Baselines and Rolling Features]
-    W --> T[Test Reliability and Meaningful Change]
-    W --> M[Movement Screening Mart]
-
-    F --> Q[Explainable Staff Action Queue]
-    T --> Q
-    M --> Q
-
-    Q --> S[Streamlit Dashboard]
-    Q --> H[Standalone HTML Dashboard]
-    W --> P[Power BI Ready Model]
+    RAW["Messy synthetic exports"] --> CL["Cleaning<br/>rejected-row log"]
+    CL --> SRC["Clean tables"]
+    SRC --> DC["Data contracts"]
+    DC --> PY["pandas marts"]
+    PY --> LITE[("SQLite<br/>keyed warehouse")]
+    SRC --> DBT[("DuckDB + dbt")]
+    DBT <-. "row-by-row reconciliation" .-> PY
+    PY --> AN["Alert evaluation<br/>statistics"]
+    LITE --> UI["Streamlit app"]
+    DBT --> UI
+    AN --> UI
+    PY --> OUT["Excel · PDF · HTML · Power BI"]
+    AN --> OUT
 ```
 
----
+The simulator's answer key (which days were deliberately disrupted) is stored apart. Cleaning and scoring never read
+it, and a test enforces that.
 
-# 📊 Core Analytics Modules
+## Run it
 
-## 1. Individualized Athlete Readiness Monitoring
-
-The system evaluates every athlete relative to their own previous observations rather than applying one universal threshold to the entire roster.
-
-For each athlete, the pipeline calculates leakage-safe robust z-scores using the previous 28 observations.
-
-The current observation is excluded from its own baseline.
-
-### Readiness inputs
-
-* Sleep duration
-* Fatigue score
-* Muscle soreness
-* External workload
-* Countermovement jump height
-* Reactive Strength Index Modified
-* Seven-day workload
-* Twenty-eight-day workload
-* Testing recency
-* Data completeness
-
-### Readiness classifications
-
-Each athlete is classified as:
-
-* **Normal**
-* **Monitor**
-* **Discuss**
-* **Building Baseline**
-
-The first ten observations are labeled **Building Baseline** rather than producing an unreliable readiness score.
-
-### Explainable output
-
-Each result includes:
-
-* Athlete readiness score
-* Primary contributing factor
-* Supporting values
-* Baseline comparison
-* Testing recency
-* Data-confidence level
-* Suggested staff-review note
-
----
-
-## 2. Athlete Testing and Evaluation
-
-The testing module includes repeated trials for several common performance assessments.
-
-### Countermovement Jump
-
-Metrics include:
-
-* Jump height
-* RSI-mod
-* Peak power per kilogram
-* Countermovement depth
-* Peak braking force per kilogram
-
-### Sprint Testing
-
-* 10-meter sprint time
-
-### Change-of-Direction Testing
-
-* 505 left-side time
-* 505 right-side time
-* Inter-limb difference
-
-### Strength Testing
-
-* Isometric mid-thigh pull-style peak force per kilogram
-
-### Reliability and change analysis
-
-The analytical layer calculates:
-
-* Session mean
-* Standard deviation
-* Coefficient of variation
-* Recent 28-day average
-* Between-session variation
-* Typical-error estimate
-* Standard error of measurement
-* Smallest worthwhile change
-* Number of baseline observations
-
-A result is classified as:
-
-* **Improved**
-* **Stable**
-* **Declined**
-* **Building Baseline**
-
-A change is only highlighted when it exceeds the larger measurement-aware threshold.
-
----
-
-## 3. Biomechanics and Movement Assessment
-
-The optional computer-vision module uses MediaPipe and OpenCV to process standardized athlete movement videos.
-
-The module can be used with movements such as:
-
-* Drop jumps
-* Squats
-* Landing assessments
-* Change-of-direction drills
-* Single-leg movements
-
-### Extracted features
-
-* Left knee angle
-* Right knee angle
-* Left hip angle
-* Right hip angle
-* Trunk lean
-* Knee-separation ratio
-* Inter-limb knee-angle asymmetry
-* Pose-detection confidence
-* Frame-level movement data
-
-### Generated outputs
-
-* Annotated MP4 video
-* Frame-level CSV file
-* Trial-level JSON summary
-* Representative movement frame
-* Movement-screening score
-* Pose-confidence summary
-
-> The movement module is intended for screening and technical demonstration only. It is not a clinical diagnostic system.
-
-Camera angle, lighting, occlusion, frame rate and capture protocol can significantly affect markerless movement measurements.
-
----
-
-## 4. Basketball Game-Performance Bridge
-
-The project connects pregame readiness information with synthetic game-performance data.
-
-Example game variables include:
-
-* Minutes played
-* Usage rate
-* Effective field-goal percentage
-* Points per 36 minutes
-* Assists per 36 minutes
-* Rebounds per 36 minutes
-* Turnovers
-* Composite game-performance index
-
-The dashboard displays descriptive relationships between readiness and game performance.
-
-These relationships are not treated as causal because other factors may include:
-
-* Opponent quality
-* Player role
-* Tactical decisions
-* Score state
-* Rotation changes
-* Travel
-* Schedule density
-* Game context
-
----
-
-## 5. Data Quality and Governance
-
-The platform tracks data quality across all source and analytical tables.
-
-### Data-quality checks
-
-* Primary-key completeness
-* Duplicate records
-* Missing-value percentage
-* Invalid ranges
-* Source-table row counts
-* Analytical-table row counts
-* Column counts
-* Data-source labels
-* Synthetic-data classification
-* Staff-facing confidence status
-
-### Responsible-use principles
-
-* No real athlete medical data
-* No injury prediction
-* No medical diagnosis
-* No automated return-to-play recommendation
-* No universal athlete cutoff
-* No causal claims from descriptive associations
-* Transparent scoring logic
-* Visible data-quality limitations
-
----
-
-# 🗄️ SQL Warehouse
-
-The project uses a star-style SQLite analytical warehouse.
-
-## Dimension Tables
-
-```text
-dim_athlete
-dim_game
-```
-
-## Source Fact Tables
-
-```text
-fact_session
-fact_wellness
-fact_test_trial
-fact_movement_trial
-fact_game_performance
-```
-
-## Analytical Marts
-
-```text
-mart_daily_status
-mart_team_daily
-mart_test_session
-mart_test_reliability
-mart_test_change
-mart_movement_session
-mart_game_readiness
-audit_data_quality
-```
-
-## Operational Views
-
-```text
-vw_latest_team_status
-vw_staff_action_queue
-vw_latest_test_signals
-vw_latest_movement
-vw_game_performance_bridge
-```
-
-Interview-ready SQL examples are available in:
-
-```text
-sql/03_analysis_queries.sql
-```
-
----
-
-# 📁 Repository Structure
-
-```text
-pacers-performance-intelligence/
-│
-├── dashboard/
-│   └── app.py
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── docs/
-│   ├── PROJECT_OVERVIEW.md
-│   ├── VALIDATION_AND_ETHICS.md
-│   ├── POWER_BI_GUIDE.md
-│   └── INTERVIEW_GUIDE.md
-│
-├── models/
-│   └── README.md
-│
-├── outputs/
-│   ├── pacers_performance_iq_demo.html
-│   └── latest_staff_action_queue.csv
-│
-├── r/
-│   └── test_reliability.R
-│
-├── sql/
-│   ├── 01_schema.sql
-│   ├── 02_views.sql
-│   └── 03_analysis_queries.sql
-│
-├── src/
-│   ├── generate_demo_data.py
-│   ├── feature_engineering.py
-│   ├── build_warehouse.py
-│   ├── export_static_dashboard.py
-│   ├── run_pipeline.py
-│   │
-│   └── biomechanics/
-│       └── pose_assessment.py
-│
-├── tests/
-│   ├── test_features.py
-│   ├── test_pipeline.py
-│   └── test_data_quality.py
-│
-├── requirements.txt
-├── requirements-biomechanics.txt
-├── LICENSE
-└── README.md
-```
-
----
-
-# ⚙️ Installation
-
-## 1. Clone the repository
+Python 3.11 to 3.13.
 
 ```bash
-git clone https://github.com/Ritik7nehra/pacers-performance-intelligence.git
-cd pacers-performance-intelligence
-```
-
-## 2. Create a virtual environment
-
-### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### macOS or Linux
-
-```bash
-python -m venv venv
-source venv/bin/activate
-```
-
-## 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
----
-
-# ▶️ Running the Complete Pipeline
-
-```bash
-python -m src.run_pipeline
-```
-
-This command:
-
-1. Generates a deterministic synthetic basketball season.
-2. Creates athlete workload and wellness data.
-3. Generates repeated athlete-testing trials.
-4. Creates synthetic movement-screening data.
-5. Generates player-game performance data.
-6. Builds individualized athlete baselines.
-7. Calculates testing reliability and meaningful-change signals.
-8. Builds the SQLite analytical warehouse.
-9. Creates staff-facing SQL views.
-10. Exports the standalone HTML dashboard.
-11. Exports the latest staff action queue.
-
----
-
-# 📱 Running the Streamlit Dashboard
-
-```bash
+git clone https://github.com/Ritik7nehra/Pacers-Performance-IQ---Sports-Performance-Intelligence-Platform.git ppiq
+cd ppiq && python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.run_pipeline          # about two minutes
 streamlit run dashboard/app.py
 ```
 
-The application includes the following pages:
+Or `docker compose up --build`, then open <http://localhost:8501>. To host it on Streamlit Community Cloud, set the
+main file to `dashboard/app.py` and Python to 3.12; no secrets are needed, and the first visit builds the data.
 
-* Morning Board
-* Athlete 360
-* Testing Lab
-* Movement Assessment
-* Performance Bridge
-* Data Quality
+## Test evidence
 
----
+[CI](https://github.com/Ritik7nehra/Pacers-Performance-IQ---Sports-Performance-Intelligence-Platform/actions/workflows/ci.yml)
+runs lint and 206 tests on Python 3.11, 3.12 and 3.13, the three [notebooks](notebooks/), the R reliability script
+and a Docker build. Among the things the tests hold:
 
-# 🌐 Opening the Standalone Dashboard
-
-Open the following file in a web browser:
-
-```text
-outputs/pacers_performance_iq_demo.html
-```
-
-The dashboard is self-contained and does not require a running server.
-
----
-
-# 🧪 Running Automated Tests
+- the morning score ignores everything that had not happened yet
+- the SQL and pandas versions of the score agree on every athlete-day
+- the SQL workbench refuses writes and file access
+- a fresh checkout builds its own data on the first visit
 
 ```bash
-python -m pytest
+pip install -r requirements-dev.txt && ruff check . && pytest
 ```
 
-The automated tests validate:
+Excel's PivotTables and one lookup were also [checked by hand](excel/README.md#what-has-been-tested).
 
-* Individual baseline calculations
-* Leakage prevention
-* Readiness-score ranges
-* Test-change classification
-* Data-quality checks
-* Warehouse creation
-* SQL-view creation
-* Pipeline outputs
+## Documentation
 
----
+[Data dictionary](docs/DATA_DICTIONARY.md) · [Data model](docs/DATA_MODEL.md) · [KPI definitions](docs/KPI_CATALOG.md) ·
+[Data flow](docs/DATA_FLOW.md) · [Validation and ethics](docs/VALIDATION_AND_ETHICS.md) ·
+[Excel](excel/README.md) · [Power BI](docs/POWER_BI_BUILD.md) · [Public game data](data/public_nba/README.md) ·
+[Movement video script](models/README.md)
 
-# 📈 Running the R Reliability Analysis
+## Limits
 
-The R workflow calculates:
+- Results test the scoring logic against a simulator. They say nothing about real athletes or injury.
+- The mess in the source files was added on purpose and can all be recovered, so catching it does not show that the
+  cleaning would handle a real feed.
+- Disruptions are one-day wellness disruptions, so self-report factors look especially strong.
+- Precision is low because disrupted days are rare (2.7%). A flag means *ask*, not *decide*.
+- Not run: the Power Query files, the Power BI project in Power BI Desktop, the movement video script (movement
+  figures are simulated) and the scheduled weekly report.
+- Known simulator flaws: team minutes run about 277 a game instead of 240, and every movement screen comes out
+  "Within recent pattern".
+- The SQL workbench limits run time, rows and working memory, but not the size of a single value, so a visitor to a
+  hosted copy could write a query that makes it restart. It cannot read or change files.
+- A real deployment needs access control, consent, retention rules and prospective validation.
 
-* ICC(2,1)
-* Standard error of measurement
-* Typical error
-* Coefficient of variation
-* Athlete-level reliability
-* Smallest worthwhile change
+## Who did what
 
-Run:
+Ritik Nehra owns the project, published the first version in July 2026 and set the goals for the rebuild.
+The rebuild (audit, scoring fixes, SQL and dbt layers, alert evaluation, statistics, dashboard, reports, tests
+and documentation) was written with AI assistance (Claude Code). The git history keeps the original source as
+its own commit, so the two can be compared.
 
-```bash
-Rscript r/test_reliability.R \
-  data/raw/testing_long.csv \
-  outputs/r_reliability \
-  jump_height_cm \
-  CMJ
-```
+## Author
 
----
+**Ritik Nehra**, MS Computer Science, Indiana University Indianapolis ·
+[github.com/Ritik7nehra](https://github.com/Ritik7nehra)
 
-# 🎥 Running Movement-Video Analysis
-
-## 1. Install optional biomechanics dependencies
-
-```bash
-python -m pip install -r requirements-biomechanics.txt
-```
-
-## 2. Add a compatible MediaPipe model
-
-Follow the instructions in:
-
-```text
-models/README.md
-```
-
-## 3. Run the assessment
-
-```bash
-python -m src.biomechanics.pose_assessment \
-  --video data/raw/drop_jump.mp4 \
-  --model models/pose_landmarker_full.task \
-  --athlete-id P01 \
-  --date 2026-04-15
-```
-
----
-
-# 📋 Example Staff Action Queue
-
-| Athlete | Status            | Primary Factor            | Data Confidence | Suggested Review                                     |
-| ------- | ----------------- | ------------------------- | --------------- | ---------------------------------------------------- |
-| P03     | Discuss           | Elevated soreness         | High            | Review wellness response and recent workload         |
-| P08     | Monitor           | CMJ below baseline        | Medium          | Confirm testing quality and review recent jump trend |
-| P11     | Monitor           | Elevated seven-day load   | High            | Discuss recent exposure and planned training         |
-| P05     | Normal            | No major deviations       | High            | Continue normal monitoring                           |
-| P14     | Building Baseline | Insufficient observations | Low             | Continue data collection                             |
-
----
-
-# 🖥️ Dashboard Pages
-
-## Morning Board
-
-Provides a team-level view of:
-
-* Athlete readiness
-* Status classification
-* Main contributing factor
-* Data confidence
-* Staff-review notes
-* Team readiness distribution
-
-## Athlete 360
-
-Displays:
-
-* Individual readiness trend
-* Workload history
-* Wellness responses
-* CMJ results
-* Personal baseline comparisons
-* Recent game-performance context
-
-## Testing Lab
-
-Displays:
-
-* Testing-session results
-* Trial variability
-* Meaningful-change classification
-* Reliability statistics
-* Athlete-specific testing trends
-
-## Movement Assessment
-
-Displays:
-
-* Knee-angle trends
-* Hip-angle trends
-* Trunk lean
-* Asymmetry values
-* Pose confidence
-* Movement-screening summaries
-
-## Performance Bridge
-
-Displays:
-
-* Pregame readiness
-* Minutes
-* Usage
-* Effective field-goal percentage
-* Per-36 performance
-* Descriptive readiness-performance relationships
-
-## Data Quality
-
-Displays:
-
-* Missingness
-* Duplicate records
-* Table row counts
-* Validation status
-* Source classification
-* Analytical confidence
-
----
-
-## 📊 Dashboard
-# Local Example
-file:///D:/New%20downloads_2025-26/pacers_performance_iq_demo.html
-
-# 🎬 Suggested Live Demonstration
-
-1. Open the **Morning Board**.
-2. Identify an athlete classified as **Discuss** or **Monitor**.
-3. Open the athlete’s **Athlete 360** profile.
-4. Explain the athlete-specific baseline and primary contributing factor.
-5. Open the **Testing Lab**.
-6. Show whether the athlete’s testing change exceeds measurement noise.
-7. Open the **Movement Assessment** page.
-8. Explain pose confidence and camera-protocol limitations.
-9. Show the SQL view behind the action queue.
-10. Finish with the **Data Quality** page.
-
-This demonstration highlights:
-
-* Sports-science reasoning
-* Statistical analysis
-* SQL and data engineering
-* Python development
-* Biomechanics
-* Dashboard design
-* Communication
-* Responsible analytics
-
----
-
-
----
-
-# 🔮 Future Improvements
-
-* Integrate live wearable-device data.
-* Add force-plate API ingestion.
-* Support player-tracking coordinates.
-* Add automated PDF athlete reports.
-* Implement PostgreSQL or Snowflake deployment.
-* Add Docker-based deployment.
-* Add MLflow experiment tracking.
-* Add role-based dashboard authentication.
-* Add Bayesian athlete-baseline models.
-* Add hierarchical team and position-group models.
-* Add longitudinal workload forecasting.
-* Validate markerless movement results against motion-capture systems.
-* Develop a Power BI production dashboard.
-* Add automated data-drift monitoring.
-
----
-
-# 👨‍💻 Author
-
-## Ritik Nehra
-
-MS Computer Science
-Indiana University Indianapolis
-
-* GitHub: [github.com/Ritik7nehra](https://github.com/Ritik7nehra)
-* Focus areas: Machine Learning, Data Analytics, Computer Vision, Sports Analytics and Data Engineering
-
----
-
-
----
-
-# ⭐ Acknowledgment
-
-This project was created as a portfolio demonstration for sports-performance intelligence, basketball analytics and data-analytics opportunities.
-
-It is not affiliated with or endorsed by the Indiana Pacers, Pacers Sports & Entertainment or the NBA.
+Released under the [MIT License](LICENSE).

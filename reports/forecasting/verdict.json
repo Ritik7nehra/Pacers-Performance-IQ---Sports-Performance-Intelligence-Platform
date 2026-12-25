@@ -1,0 +1,6 @@
+{
+  "best_model": "Ridge regression",
+  "best_mae": 0.6201,
+  "baseline_mae": 0.6205,
+  "beats_baseline": false
+}

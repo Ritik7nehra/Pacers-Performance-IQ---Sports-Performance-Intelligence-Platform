@@ -1,0 +1,16 @@
+athlete_id,display_name,position_group,role_tier,dominant_side,height_cm,mass_kg
+P01,Athlete 01,Guard,Core,Left,191.2,81.8
+P02,Athlete 02,Guard,Core,Left,190.5,85.4
+P03,Athlete 03,Guard,Core,Right,190.3,92.6
+P04,Athlete 04,Guard,Core,Left,193.5,86.8
+P05,Athlete 05,Guard,Rotation,Right,188.3,85.2
+P06,Athlete 06,Wing,Rotation,Right,208.6,95.6
+P07,Athlete 07,Wing,Rotation,Left,199.5,93.0
+P08,Athlete 08,Wing,Rotation,Right,195.3,101.3
+P09,Athlete 09,Wing,Rotation,Right,203.5,99.3
+P10,Athlete 10,Wing,Rotation,Right,194.2,96.1
+P11,Athlete 11,Big,Development,Right,205.5,117.8
+P12,Athlete 12,Big,Development,Right,211.8,116.6
+P13,Athlete 13,Big,Development,Right,203.9,103.1
+P14,Athlete 14,Big,Development,Right,207.3,112.1
+P15,Athlete 15,Big,Development,Right,207.5,108.3
