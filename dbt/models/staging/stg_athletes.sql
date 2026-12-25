@@ -7,4 +7,4 @@ select
     cast(height_cm as double) as height_cm,
     cast(mass_kg as double) as mass_kg,
     data_classification
-from {{ source('raw', 'athletes') }}
+from {{ source('clean', 'athletes') }}

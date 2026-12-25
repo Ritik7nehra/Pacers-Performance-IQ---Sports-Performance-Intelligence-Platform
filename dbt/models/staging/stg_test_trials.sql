@@ -8,4 +8,4 @@ select
     side,
     cast(value as double) as value,
     unit
-from {{ source('raw', 'testing_long') }}
+from {{ source('clean', 'testing_long') }}

@@ -10,4 +10,4 @@ select
     cast(jump_count as double) as jump_count,
     cast(high_speed_distance_m as double) as high_speed_distance_m,
     game_id
-from {{ source('raw', 'sessions') }}
+from {{ source('clean', 'sessions') }}

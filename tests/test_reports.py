@@ -36,7 +36,7 @@ def test_pdf_and_memo_are_written(pipeline, tmp_path) -> None:
 
 
 def test_power_bi_tables_form_a_star(pipeline, tmp_path) -> None:
-    folder = powerbi_export.export(pipeline["processed"], pipeline["raw"], REPORTS_DIR, tmp_path)
+    folder = powerbi_export.export(pipeline["processed"], pipeline["clean"], REPORTS_DIR, tmp_path)
     tables = {path.stem: pd.read_csv(path) for path in folder.glob("*.csv")}
     assert set(tables) == set(powerbi_export.TABLES)
     assert tables["dim_athlete"]["athlete_id"].is_unique and tables["dim_date"]["date"].is_unique

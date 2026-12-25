@@ -8,4 +8,4 @@ select
     cast(stress_1_10 as double) as stress,
     cast(mood_1_10 as double) as mood,
     cast(survey_complete as integer) as survey_complete
-from {{ source('raw', 'wellness') }}
+from {{ source('clean', 'wellness') }}

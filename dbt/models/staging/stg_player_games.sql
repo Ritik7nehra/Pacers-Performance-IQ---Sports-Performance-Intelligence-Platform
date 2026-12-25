@@ -11,4 +11,4 @@ select
     try_cast(efg_pct as double) as efg_pct,
     cast(usage_rate as double) as usage_rate,
     try_cast(performance_index_per36 as double) as performance_index_per36
-from {{ source('raw', 'game_performance') }}
+from {{ source('clean', 'game_performance') }}

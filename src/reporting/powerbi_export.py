@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.build_warehouse import build_date_dimension
-from src.paths import PROCESSED_DIR, RAW_DIR, REPORTS_DIR
+from src.paths import CLEAN_DIR, PROCESSED_DIR, REPORTS_DIR
 
 # table name -> columns, in the order the semantic model declares them.
 TABLES: dict[str, list[str]] = {
@@ -32,16 +32,16 @@ TABLES: dict[str, list[str]] = {
 
 def export(
     processed_dir: Path = PROCESSED_DIR,
-    raw_dir: Path = RAW_DIR,
+    clean_dir: Path = CLEAN_DIR,
     reports_dir: Path = REPORTS_DIR,
     output_dir: Path | None = None,
 ) -> Path:
     output_dir = output_dir or reports_dir / "powerbi"
     output_dir.mkdir(parents=True, exist_ok=True)
     daily = pd.read_csv(processed_dir / "daily_status.csv")
-    schedule = pd.read_csv(raw_dir / "schedule.csv")
+    schedule = pd.read_csv(clean_dir / "schedule.csv")
     sources = {
-        "dim_athlete": pd.read_csv(raw_dir / "athletes.csv"),
+        "dim_athlete": pd.read_csv(clean_dir / "athletes.csv"),
         "dim_date": build_date_dimension(daily["date"], schedule["date"]),
         "fct_daily_readiness": daily,
         "fct_test_change": pd.read_csv(processed_dir / "testing_change_analysis.csv"),

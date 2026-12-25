@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable
 
 from src.config import load_config
-from src.paths import DBT_DIR, DUCKDB_PATH, OUTPUT_DIR, PROCESSED_DIR, RAW_DIR, REPORTS_DIR, ROOT
+from src.paths import CLEAN_DIR, DBT_DIR, DUCKDB_PATH, OUTPUT_DIR, PROCESSED_DIR, REPORTS_DIR, ROOT
 
 
 def dbt_variables(config: dict) -> dict:
@@ -34,7 +34,7 @@ def run_dbt(config: dict) -> None:
     """Build and test the DuckDB models. Raises if any model or test fails."""
     os.environ.setdefault("DBT_SEND_ANONYMOUS_USAGE_STATS", "False")
     os.environ.setdefault("PPIQ_DUCKDB_PATH", str(DUCKDB_PATH))
-    os.environ.setdefault("PPIQ_RAW_DIR", str(RAW_DIR))
+    os.environ.setdefault("PPIQ_CLEAN_DIR", str(CLEAN_DIR))
     os.environ.setdefault("PPIQ_PROCESSED_DIR", str(PROCESSED_DIR))
 
     from dbt.cli.main import dbtRunner
@@ -72,11 +72,13 @@ def main(argv: list[str] | None = None) -> None:
     from src.build_warehouse import build_database
     from src.export_static_dashboard import export_dashboard
     from src.feature_engineering import engineer
-    from src.generate_demo_data import generate
+    from src.messy_feeds import export
+    from src.quality.cleaning import clean_sources
 
     config = load_config()
     steps: list[tuple[str, Callable[[], object]]] = [
-        ("Simulate the season (synthetic, de-identified)", generate),
+        ("Write synthetic source files, imperfections included", export),
+        ("Clean the sources and log rejected rows", clean_sources),
         ("Check data contracts and build analytical marts", engineer),
         ("Build the SQLite warehouse", build_database),
     ]
@@ -84,12 +86,13 @@ def main(argv: list[str] | None = None) -> None:
         steps.append(("Build and test the DuckDB models with dbt", lambda: run_dbt(config)))
     if not args.skip_analysis:
         from src.analytics import alert_evaluation, forecasting, statistics
-        from src.reporting import excel_report, figures, memo, pdf_report, powerbi_export
+        from src.reporting import data_flow, excel_report, figures, memo, pdf_report, powerbi_export
 
         seasons = range(3000, 3004) if args.quick else range(3000, 3040)
         # A quick run must never overwrite the full results with low-sample numbers.
         reports = OUTPUT_DIR / "quick_reports" if args.quick else REPORTS_DIR
         steps += [
+            ("Write the data-flow report", lambda: data_flow.build(reports_dir=reports)),
             ("Measure alert quality", lambda: alert_evaluation.run(reports / "alert_quality", quick=args.quick)),
             ("Run statistical analyses",
              lambda: statistics.run(output_dir=reports / "statistics", repeated_seeds=seasons)),

@@ -1,4 +1,4 @@
-"""Turn the raw source tables into analytical marts.
+"""Turn the cleaned source tables into analytical marts.
 
 Timing rule used everywhere in this module: a row dated *D* describes what staff
 know on the **morning of D**. Wellness and jump tests are collected that
@@ -18,7 +18,7 @@ import pandas as pd
 
 from src.config import load_config
 from src.metrics import change_threshold, readiness_result, rolling_robust_z
-from src.paths import CONFIG_DIR, PROCESSED_DIR, RAW_DIR
+from src.paths import CLEAN_DIR, CONFIG_DIR, PROCESSED_DIR
 from src.quality.contracts import validate_sources
 
 CMJ_METRICS = ["jump_height_cm", "rsi_mod", "peak_power_w_per_kg"]
@@ -407,13 +407,13 @@ def build_game_readiness(game_performance: pd.DataFrame, daily: pd.DataFrame) ->
 
 def build_data_quality_table(named_frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
     key_columns = {
-        "athletes_raw": ["athlete_id"],
-        "schedule_raw": ["game_id"],
-        "sessions_raw": ["date", "athlete_id"],
-        "wellness_raw": ["date", "athlete_id"],
-        "testing_raw": ["test_session_id", "metric_name", "trial_number"],
-        "movement_raw": ["movement_trial_id"],
-        "games_raw": ["game_id", "athlete_id"],
+        "athletes": ["athlete_id"],
+        "schedule": ["game_id"],
+        "sessions": ["date", "athlete_id"],
+        "wellness": ["date", "athlete_id"],
+        "testing_long": ["test_session_id", "metric_name", "trial_number"],
+        "movement_trials": ["movement_trial_id"],
+        "game_performance": ["game_id", "athlete_id"],
         "daily_status": ["date", "athlete_id"],
     }
     rows: list[dict[str, object]] = []
@@ -443,29 +443,30 @@ def build_data_quality_table(named_frames: dict[str, pd.DataFrame]) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
-def load_raw(raw_dir: Path = RAW_DIR) -> dict[str, pd.DataFrame]:
+def load_clean(clean_dir: Path = CLEAN_DIR) -> dict[str, pd.DataFrame]:
+    """The cleaned source tables. Run `src.quality.cleaning` first."""
     return {
-        "athletes": _read_csv(raw_dir / "athletes.csv", ()),
-        "schedule": _read_csv(raw_dir / "schedule.csv"),
-        "sessions": _read_csv(raw_dir / "sessions.csv"),
-        "wellness": _read_csv(raw_dir / "wellness.csv"),
-        "testing_long": _read_csv(raw_dir / "testing_long.csv"),
-        "movement_trials": _read_csv(raw_dir / "movement_trials.csv"),
-        "game_performance": _read_csv(raw_dir / "game_performance.csv"),
+        "athletes": _read_csv(clean_dir / "athletes.csv", ()),
+        "schedule": _read_csv(clean_dir / "schedule.csv"),
+        "sessions": _read_csv(clean_dir / "sessions.csv"),
+        "wellness": _read_csv(clean_dir / "wellness.csv"),
+        "testing_long": _read_csv(clean_dir / "testing_long.csv"),
+        "movement_trials": _read_csv(clean_dir / "movement_trials.csv"),
+        "game_performance": _read_csv(clean_dir / "game_performance.csv"),
     }
 
 
 def engineer(
-    raw_dir: Path = RAW_DIR,
+    clean_dir: Path = CLEAN_DIR,
     processed_dir: Path = PROCESSED_DIR,
     config_path: Path = CONFIG_DIR / "settings.yaml",
 ) -> dict[str, pd.DataFrame]:
     config = load_config(config_path)
     processed_dir.mkdir(parents=True, exist_ok=True)
-    raw = load_raw(raw_dir)
-    validate_sources(raw)
+    tables = load_clean(clean_dir)
+    validate_sources(tables)
 
-    testing_session, testing_reliability = summarize_testing(raw["testing_long"], raw["athletes"])
+    testing_session, testing_reliability = summarize_testing(tables["testing_long"], tables["athletes"])
     test_change = config["analytics"]["test_change"]
     testing_changes = build_test_change_analysis(
         testing_session,
@@ -474,10 +475,10 @@ def engineer(
         max_age_days=int(test_change["maximum_age_days"]),
         prediction_level=float(test_change["prediction_level"]),
     )
-    movement_summary = build_movement_summary(raw["movement_trials"], raw["athletes"])
-    daily_status = build_daily_status(raw["sessions"], raw["wellness"], testing_session, raw["athletes"], config)
+    movement_summary = build_movement_summary(tables["movement_trials"], tables["athletes"])
+    daily_status = build_daily_status(tables["sessions"], tables["wellness"], testing_session, tables["athletes"], config)
     team_daily = build_team_daily_summary(daily_status)
-    game_readiness = build_game_readiness(raw["game_performance"], daily_status)
+    game_readiness = build_game_readiness(tables["game_performance"], daily_status)
 
     outputs = {
         "testing_session_summary.csv": testing_session,
@@ -490,13 +491,13 @@ def engineer(
     }
     outputs["data_quality.csv"] = build_data_quality_table(
         {
-            "athletes_raw": raw["athletes"],
-            "schedule_raw": raw["schedule"],
-            "sessions_raw": raw["sessions"],
-            "wellness_raw": raw["wellness"],
-            "testing_raw": raw["testing_long"],
-            "movement_raw": raw["movement_trials"],
-            "games_raw": raw["game_performance"],
+            "athletes": tables["athletes"],
+            "schedule": tables["schedule"],
+            "sessions": tables["sessions"],
+            "wellness": tables["wellness"],
+            "testing_long": tables["testing_long"],
+            "movement_trials": tables["movement_trials"],
+            "game_performance": tables["game_performance"],
             "daily_status": daily_status,
         }
     )
@@ -508,11 +509,11 @@ def engineer(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build performance-intelligence analytical marts.")
-    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR)
+    parser.add_argument("--clean-dir", type=Path, default=CLEAN_DIR)
     parser.add_argument("--processed-dir", type=Path, default=PROCESSED_DIR)
     parser.add_argument("--config", type=Path, default=CONFIG_DIR / "settings.yaml")
     args = parser.parse_args()
-    outputs = engineer(args.raw_dir, args.processed_dir, args.config)
+    outputs = engineer(args.clean_dir, args.processed_dir, args.config)
     print("Built analytical marts:")
     for name, frame in outputs.items():
         print(f"  {name}: {len(frame):,} rows")

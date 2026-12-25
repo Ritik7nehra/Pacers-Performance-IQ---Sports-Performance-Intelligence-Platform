@@ -8,6 +8,8 @@ venv
 .ruff_cache
 outputs
 data/raw/*.csv
+data/clean/
+data/quality/
 data/processed/*.csv
 data/ground_truth
 warehouse.sqlite

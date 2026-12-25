@@ -584,11 +584,14 @@ def simulate(
 
 
 def generate(
-    output_dir: Path = RAW_DIR,
+    output_dir: Path,
     config_path: Path | None = None,
     ground_truth_dir: Path | None = None,
 ) -> dict[str, pd.DataFrame]:
-    """Simulate the configured season and write the source CSV files.
+    """Simulate the configured season and write it as error-free CSV files.
+
+    This is the known-good version of the data. The pipeline itself starts from the
+    imperfect exports written by ``src.messy_feeds``.
 
     The simulator's answer key goes to a separate folder so the analytical
     pipeline cannot pick it up by accident.
@@ -605,14 +608,14 @@ def generate(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate synthetic performance-intelligence demo data.")
+    from src.messy_feeds import export
+
+    parser = argparse.ArgumentParser(description="Generate the synthetic source files the pipeline starts from.")
     parser.add_argument("--output-dir", type=Path, default=RAW_DIR)
     parser.add_argument("--config", type=Path, default=CONFIG_DIR / "settings.yaml")
     args = parser.parse_args()
-    frames = generate(args.output_dir, args.config)
-    print("Generated synthetic demo data:")
-    for name, frame in frames.items():
-        print(f"  {name}: {len(frame):,} rows")
+    faults = export(args.output_dir, config_path=args.config)
+    print(f"Wrote synthetic source files to {args.output_dir} with {len(faults):,} injected problems.")
 
 
 if __name__ == "__main__":

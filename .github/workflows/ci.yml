@@ -58,6 +58,7 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements.txt
       - run: python -m src.generate_demo_data
+      - run: python -m src.quality.cleaning
       - uses: r-lib/actions/setup-r@v2
       - run: Rscript r/test_reliability.R
 

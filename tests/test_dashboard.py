@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -21,7 +22,8 @@ def temporary_warehouse(pipeline, dbt_build):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(paths, "DATABASE_PATH", pipeline["sqlite"])
         patch.setattr(paths, "DUCKDB_PATH", pipeline["duckdb"])
-        patch.setattr(paths, "RAW_DIR", pipeline["raw"])
+        patch.setattr(paths, "CLEAN_DIR", pipeline["clean"])
+        patch.setattr(paths, "QUALITY_DIR", pipeline["quality"])
         for name in cached:
             patch.delitem(sys.modules, name, raising=False)
         yield
@@ -58,3 +60,15 @@ def test_workbench_runs_a_query_and_refuses_a_write() -> None:
     app.text_area[0].set_value("DROP TABLE marts.dim_athlete").run()
     app.button[0].click().run()
     assert "Only SELECT" in app.error[0].value
+
+
+def test_data_quality_page_shows_what_cleaning_did(pipeline) -> None:
+    summary = pd.read_csv(pipeline["quality"] / "cleaning_summary.csv")
+    rejected = pd.read_csv(pipeline["quality"] / "rejected_rows.csv")
+    app = _open("data_quality")
+    shown = {metric.label: metric.value for metric in app.metric}
+    assert shown["Rows rejected"] == f"{summary['rows_rejected'].sum():,}"
+    assert shown["Rows received"] == f"{summary['rows_received'].sum():,}"
+    app.selectbox(key="rejected_reason").set_value("unknown_game").run()
+    table = next(frame.value for frame in app.dataframe if "record" in frame.value.columns)
+    assert len(table) == (rejected["reason"] == "unknown_game").sum() > 0

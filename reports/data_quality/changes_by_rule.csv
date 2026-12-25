@@ -1,0 +1,13 @@
+source,rule,values
+game_performance,athlete_id_format,10
+game_performance,percent_to_fraction,10
+movement_trials,athlete_id_format,4
+movement_trials,date_format,4
+sessions,athlete_id_format,30
+sessions,category_label,30
+testing_long,athlete_id_format,135
+testing_long,unit_to_cm,270
+wellness,athlete_id_format,30
+wellness,date_format,30
+wellness,decimal_comma,30
+wellness,minutes_to_hours,30

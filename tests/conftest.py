@@ -14,8 +14,10 @@ import pytest
 from src.build_warehouse import build_database
 from src.config import load_config
 from src.feature_engineering import engineer, summarize_testing
-from src.generate_demo_data import generate, simulate
+from src.generate_demo_data import simulate
+from src.messy_feeds import export
 from src.paths import DBT_DIR, ROOT
+from src.quality.cleaning import clean_sources
 from src.run_pipeline import dbt_variables
 
 
@@ -43,13 +45,17 @@ def pipeline(tmp_path_factory) -> dict[str, Path]:
     paths = {
         "base": base,
         "raw": base / "raw",
+        "clean": base / "clean",
+        "quality": base / "quality",
+        "truth": base / "ground_truth",
         "processed": base / "processed",
         "sqlite": base / "warehouse.sqlite",
         "duckdb": base / "warehouse.duckdb",
     }
-    generate(paths["raw"], ground_truth_dir=base / "ground_truth")
-    engineer(paths["raw"], paths["processed"])
-    build_database(paths["sqlite"], paths["raw"], paths["processed"])
+    export(paths["raw"], truth_dir=paths["truth"])
+    clean_sources(paths["raw"], paths["clean"], paths["quality"])
+    engineer(paths["clean"], paths["processed"])
+    build_database(paths["sqlite"], paths["clean"], paths["processed"])
     return paths
 
 
@@ -65,7 +71,7 @@ def dbt_build(pipeline, config) -> dict:
         **os.environ,
         "DBT_SEND_ANONYMOUS_USAGE_STATS": "False",
         "PPIQ_DUCKDB_PATH": str(pipeline["duckdb"]),
-        "PPIQ_RAW_DIR": str(pipeline["raw"]),
+        "PPIQ_CLEAN_DIR": str(pipeline["clean"]),
         "PPIQ_PROCESSED_DIR": str(pipeline["processed"]),
     }
     completed = subprocess.run(

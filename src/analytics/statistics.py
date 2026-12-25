@@ -21,9 +21,9 @@ from statsmodels.stats.multitest import multipletests
 from statsmodels.tools.sm_exceptions import ConvergenceWarning
 
 from src.config import load_config
-from src.feature_engineering import load_raw, summarize_testing
+from src.feature_engineering import load_clean, summarize_testing
 from src.generate_demo_data import simulate
-from src.paths import PROCESSED_DIR, RAW_DIR, REPORTS_DIR
+from src.paths import CLEAN_DIR, PROCESSED_DIR, REPORTS_DIR
 
 # Effects written into src/generate_demo_data.py (per unit of the predictor).
 PLANTED = {
@@ -272,20 +272,20 @@ def change_rule_audit(testing_session: pd.DataFrame, new_changes: pd.DataFrame) 
 
 
 def run(
-    raw_dir: Path = RAW_DIR,
+    clean_dir: Path = CLEAN_DIR,
     processed_dir: Path = PROCESSED_DIR,
     output_dir: Path = REPORTS_DIR / "statistics",
     repeated_seeds: range = range(3000, 3040),
 ) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
-    raw = load_raw(raw_dir)
-    testing_session, _ = summarize_testing(raw["testing_long"], raw["athletes"])
+    season = load_clean(clean_dir)
+    testing_session, _ = summarize_testing(season["testing_long"], season["athletes"])
     changes = pd.read_csv(processed_dir / "testing_change_analysis.csv", parse_dates=["date"])
     game_readiness = pd.read_csv(processed_dir / "game_readiness.csv", parse_dates=["date"])
 
     tables = {
-        "reliability": reliability_table(raw["testing_long"]),
-        "effect_recovery": effect_recovery(raw),
+        "reliability": reliability_table(season["testing_long"]),
+        "effect_recovery": effect_recovery(season),
         "within_between": within_between_decomposition(game_readiness),
         "per_athlete_associations": per_athlete_associations(game_readiness),
         "change_rule_audit": change_rule_audit(testing_session, changes),
@@ -293,7 +293,7 @@ def run(
     }
     for name, table in tables.items():
         table.round(5).to_csv(output_dir / f"{name}.csv", index=False)
-    power = performance_power(raw)
+    power = performance_power(season)
     (output_dir / "performance_power.json").write_text(json.dumps(power, indent=2), encoding="utf-8")
     return {**tables, "power": power}
 

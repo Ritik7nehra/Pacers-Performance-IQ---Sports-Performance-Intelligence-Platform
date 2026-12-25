@@ -36,4 +36,4 @@ docker:
 	docker compose up --build
 
 clean:
-	rm -rf data/raw/*.csv data/processed/*.csv data/ground_truth outputs warehouse.sqlite warehouse.duckdb dbt/target dbt/logs
+	rm -rf data/raw/*.csv data/clean data/quality data/processed/*.csv data/ground_truth outputs warehouse.sqlite warehouse.duckdb dbt/target dbt/logs

@@ -155,9 +155,9 @@ def validate_sources(frames: dict[str, pd.DataFrame], raise_on_failure: bool = T
 
 
 def main() -> None:
-    from src.feature_engineering import load_raw
+    from src.feature_engineering import load_clean
 
-    for result in validate_sources(load_raw(), raise_on_failure=False):
+    for result in validate_sources(load_clean(), raise_on_failure=False):
         print(f"{'PASS' if result.passed else 'FAIL'}  {result.dataset:<48} {result.rows:>7,} rows")
         if result.detail:
             print(result.detail)

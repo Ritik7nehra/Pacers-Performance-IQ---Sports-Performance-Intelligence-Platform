@@ -25,8 +25,8 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.feature_engineering import load_raw
-from src.paths import RAW_DIR, REPORTS_DIR
+from src.feature_engineering import load_clean
+from src.paths import CLEAN_DIR, REPORTS_DIR
 
 TARGET = "fatigue_1_10"
 FEATURES = [
@@ -149,10 +149,10 @@ def feature_importance(data: pd.DataFrame, model_name: str, holdout_fraction: fl
     ).sort_values("mae_increase_when_shuffled", ascending=False)
 
 
-def run(raw_dir: Path = RAW_DIR, output_dir: Path = REPORTS_DIR / "forecasting") -> dict:
+def run(clean_dir: Path = CLEAN_DIR, output_dir: Path = REPORTS_DIR / "forecasting") -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
-    raw = load_raw(raw_dir)
-    data = build_dataset(raw["sessions"], raw["wellness"], raw["schedule"])
+    tables = load_clean(clean_dir)
+    data = build_dataset(tables["sessions"], tables["wellness"], tables["schedule"])
     predictions = walk_forward(data)
     scores = score_models(predictions)
     best_model = next(name for name in scores["model"] if name in candidate_models())

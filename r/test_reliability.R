@@ -4,7 +4,7 @@
 # Uses base R so the script can run without additional packages.
 
 args <- commandArgs(trailingOnly = TRUE)
-input_path <- if (length(args) >= 1) args[[1]] else "data/raw/testing_long.csv"
+input_path <- if (length(args) >= 1) args[[1]] else "data/clean/testing_long.csv"
 output_dir <- if (length(args) >= 2) args[[2]] else "outputs/r_reliability"
 metric_name <- if (length(args) >= 3) args[[3]] else "jump_height_cm"
 test_name <- if (length(args) >= 4) args[[4]] else "CMJ"

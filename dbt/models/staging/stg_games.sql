@@ -4,4 +4,4 @@ select
     opponent_code,
     location,
     cast(game_number as integer) as game_number
-from {{ source('raw', 'schedule') }}
+from {{ source('clean', 'schedule') }}

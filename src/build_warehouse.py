@@ -1,4 +1,4 @@
-"""Load source CSVs and analytical marts into the SQLite warehouse."""
+"""Load the cleaned source tables and analytical marts into the SQLite warehouse."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.paths import DATABASE_PATH, PROCESSED_DIR, RAW_DIR, SQL_DIR
+from src.paths import CLEAN_DIR, DATABASE_PATH, PROCESSED_DIR, SQL_DIR
 
 # Order matters: dimensions before the facts that reference them.
 SOURCE_TABLES: dict[str, str] = {
@@ -59,7 +59,7 @@ def _read(path: Path) -> pd.DataFrame:
 
 def build_database(
     database_path: Path = DATABASE_PATH,
-    raw_dir: Path = RAW_DIR,
+    clean_dir: Path = CLEAN_DIR,
     processed_dir: Path = PROCESSED_DIR,
 ) -> None:
     database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -77,16 +77,16 @@ def build_database(
                  "row_count": len(frame), "column_count": len(frame.columns)}
             )
 
-        sessions = _read(raw_dir / SOURCE_TABLES["fact_session"])
-        schedule = _read(raw_dir / SOURCE_TABLES["dim_game"])
+        sessions = _read(clean_dir / SOURCE_TABLES["fact_session"])
+        schedule = _read(clean_dir / SOURCE_TABLES["dim_game"])
         calendar = build_date_dimension(sessions["date"], schedule["date"])
         calendar.to_sql("dim_date", connection, index=False, if_exists="append")
-        record("dim_date", "raw", "derived from sessions.csv and schedule.csv", calendar)
+        record("dim_date", "clean", "derived from sessions.csv and schedule.csv", calendar)
 
         for table, filename in SOURCE_TABLES.items():
-            frame = _read(raw_dir / filename)
+            frame = _read(clean_dir / filename)
             frame.to_sql(table, connection, index=False, if_exists="append")
-            record(table, "raw", f"data/raw/{filename}", frame)
+            record(table, "clean", f"data/clean/{filename}", frame)
 
         for table, filename in MART_TABLES.items():
             frame = _read(processed_dir / filename)

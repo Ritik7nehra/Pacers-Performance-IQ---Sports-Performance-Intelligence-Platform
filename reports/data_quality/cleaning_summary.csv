@@ -1,0 +1,8 @@
+source,files,rows_received,rows_rejected,rows_clean,late_rows_merged,values_corrected,values_set_missing,missing_athlete_days
+athletes,athletes.csv,15,0,15,0,0,0,
+schedule,schedule.csv,70,0,70,0,0,0,
+sessions,sessions.csv + sessions_late.csv,2999,44,2955,89,60,0,0
+wellness,wellness.csv,3043,88,2955,0,120,0,0
+testing_long,testing_long.csv,13748,203,13545,0,405,0,
+movement_trials,movement_trials.csv,428,8,420,0,8,0,
+game_performance,game_performance.csv,1070,20,1050,0,20,0,
