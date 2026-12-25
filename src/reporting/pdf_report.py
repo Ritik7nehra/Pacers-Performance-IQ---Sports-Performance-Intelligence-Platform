@@ -46,9 +46,9 @@ def _trend_image(team: pd.DataFrame, as_of: pd.Timestamp) -> Image:
 
 def build_report(daily: pd.DataFrame, team: pd.DataFrame, output_path: Path, as_of=None) -> Path:
     styles = getSampleStyleSheet()
-    navy = colors.HexColor(theme.NAVY)
-    title = ParagraphStyle("title", parent=styles["Title"], textColor=navy, alignment=0, fontSize=17, spaceAfter=2)
-    heading = ParagraphStyle("heading", parent=styles["Heading3"], textColor=navy, spaceBefore=10, spaceAfter=4)
+    header_color = colors.HexColor(theme.HEADER)
+    title = ParagraphStyle("title", parent=styles["Title"], textColor=header_color, alignment=0, fontSize=17, spaceAfter=2)
+    heading = ParagraphStyle("heading", parent=styles["Heading3"], textColor=header_color, spaceBefore=10, spaceAfter=4)
     small = ParagraphStyle("small", parent=styles["BodyText"], fontSize=8, leading=10, textColor=colors.HexColor("#555555"))
     cell = ParagraphStyle("cell", parent=styles["BodyText"], fontSize=8.5, leading=10.5)
 
@@ -83,8 +83,8 @@ def build_report(daily: pd.DataFrame, team: pd.DataFrame, output_path: Path, as_
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#667085")),
                 ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
                 ("FONTSIZE", (0, 1), (-1, 1), 15),
-                ("TEXTCOLOR", (0, 1), (-1, 1), navy),
-                ("LINEABOVE", (0, 0), (-1, 0), 2, colors.HexColor(theme.GOLD)),
+                ("TEXTCOLOR", (0, 1), (-1, 1), header_color),
+                ("LINEABOVE", (0, 0), (-1, 0), 2, colors.HexColor(theme.ACCENT)),
                 ("BOTTOMPADDING", (0, 1), (-1, 1), 12),
             ]
         )
@@ -107,7 +107,7 @@ def build_report(daily: pd.DataFrame, team: pd.DataFrame, output_path: Path, as_
             )
         table = Table(rows, colWidths=[1.6 * inch, 0.8 * inch, 0.55 * inch, 3.35 * inch, 1.0 * inch], repeatRows=1)
         style = [
-            ("BACKGROUND", (0, 0), (-1, 0), navy),
+            ("BACKGROUND", (0, 0), (-1, 0), header_color),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("FONTSIZE", (0, 0), (-1, -1), 8.5),

@@ -6,9 +6,9 @@ rank. Status colours mean status only and always appear with their label.
 
 from __future__ import annotations
 
-# Brand chrome (headers, rules). Not used to encode data.
-NAVY = "#002D62"
-GOLD = "#FDBB30"
+# Page chrome (headers, rules). Neutral on purpose: this project uses no team branding.
+HEADER = "#1F2937"
+ACCENT = "#6B7280"
 
 # Categorical slots, colour-vision-safe in this order.
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"

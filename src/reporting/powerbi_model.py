@@ -176,7 +176,7 @@ def files() -> dict[str, str]:
         f"{report}/report.json": as_json(report_json),
         "theme.json": as_json({
             "name": "Performance IQ", "dataColors": theme.CATEGORICAL, "background": theme.SURFACE,
-            "foreground": theme.INK, "tableAccent": theme.NAVY, "good": theme.STATUS_COLORS["Normal"],
+            "foreground": theme.INK, "tableAccent": theme.HEADER, "good": theme.STATUS_COLORS["Normal"],
             "neutral": theme.STATUS_COLORS["Monitor"], "bad": theme.STATUS_COLORS["Discuss"],
         }),
     }

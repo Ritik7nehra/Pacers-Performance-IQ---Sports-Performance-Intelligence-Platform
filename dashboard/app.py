@@ -22,7 +22,7 @@ st.markdown(
     f"""
 <style>
     .block-container {{ padding-top: 2.2rem; padding-bottom: 2.5rem; max-width: 1400px; }}
-    div[data-testid="stMetric"] {{ border-top: 3px solid {theme.GOLD}; padding-top: 8px; }}
+    div[data-testid="stMetric"] {{ border-top: 3px solid {theme.ACCENT}; padding-top: 8px; }}
 </style>
 """,
     unsafe_allow_html=True,

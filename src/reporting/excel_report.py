@@ -17,9 +17,9 @@ from src.paths import PROCESSED_DIR, REPORTS_DIR
 from src.reporting import theme
 from src.reporting.kpis import team_kpis
 
-HEADER_FILL = PatternFill("solid", fgColor=theme.NAVY.lstrip("#"))
+HEADER_FILL = PatternFill("solid", fgColor=theme.HEADER.lstrip("#"))
 HEADER_FONT = Font(bold=True, color="FFFFFF")
-TITLE_FONT = Font(bold=True, size=16, color=theme.NAVY.lstrip("#"))
+TITLE_FONT = Font(bold=True, size=16, color=theme.HEADER.lstrip("#"))
 THIN = Side(style="thin", color="D9DDE3")
 STATUS_FILLS = {"Discuss": "F4B8B8", "Monitor": "FDE5A8", "Normal": "CBEBCF"}
 
@@ -133,8 +133,8 @@ def build_workbook(
     ):
         board.cell(row=3, column=column, value=label).font = Font(color="667085", size=9)
         cell = board.cell(row=4, column=column, value=formula)
-        cell.font, cell.number_format = Font(bold=True, size=20, color=theme.NAVY.lstrip("#")), number_format
-        cell.border = Border(top=Side(style="medium", color=theme.GOLD.lstrip("#")))
+        cell.font, cell.number_format = Font(bold=True, size=20, color=theme.HEADER.lstrip("#")), number_format
+        cell.border = Border(top=Side(style="medium", color=theme.ACCENT.lstrip("#")))
     _header(board, 7, ["Athlete", "Position", "Score", "Status", "Primary reason", "Confidence", "Suggested next step"])
     for offset, row in enumerate(today.itertuples(), start=0):
         values = [row.display_name, row.position_group, _value(row.readiness_score), row.readiness_status,

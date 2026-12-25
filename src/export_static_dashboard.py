@@ -20,27 +20,27 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pacers Performance IQ: portfolio demo</title>
 <style>
-:root { --navy: {{ navy }}; --gold: {{ gold }}; --ink: #191919; --muted: #667085; --bg: #f5f6f8; }
+:root { --header: {{ header }}; --accent: {{ accent }}; --ink: #191919; --muted: #667085; --bg: #f5f6f8; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-header { background: var(--navy); color: white; padding: 26px 5vw 20px; border-bottom: 5px solid var(--gold); }
+header { background: var(--header); color: white; padding: 26px 5vw 20px; border-bottom: 5px solid var(--accent); }
 header h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 40px); }
 header p { margin: 4px 0; max-width: 900px; line-height: 1.5; }
 .badge { display: inline-block; margin-top: 8px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; font-size: 13px; }
 main { width: min(1280px, 94vw); margin: 20px auto 48px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .card, section { background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(16,24,40,.06); }
-.card { padding: 14px 16px; border-top: 3px solid var(--gold); }
-.card .value { font-size: 30px; font-weight: 600; color: var(--navy); }
+.card { padding: 14px 16px; border-top: 3px solid var(--accent); }
+.card .value { font-size: 30px; font-weight: 600; color: var(--header); }
 .card .label { color: var(--muted); font-size: 13px; }
 section { padding: 18px; margin: 16px 0; min-width: 0; }
-h2 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
+h2 { margin: 0 0 6px; font-size: 19px; color: var(--header); }
 .sub { color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; background: #eef2f6; color: var(--navy); padding: 9px; }
+th { text-align: left; background: #eef2f6; color: var(--header); padding: 9px; }
 td { padding: 8px 9px; border-bottom: 1px solid #e8ecf0; vertical-align: top; }
-.note { background: #fff8e1; border-left: 5px solid var(--gold); padding: 12px 14px; line-height: 1.55; }
+.note { background: #f3f4f6; border-left: 5px solid var(--accent); padding: 12px 14px; line-height: 1.55; }
 footer { color: var(--muted); font-size: 13px; }
 </style>
 </head>
@@ -119,8 +119,8 @@ def export_dashboard(
         )
 
     page = Template(PAGE, autoescape=True).render(
-        navy=theme.NAVY,
-        gold=theme.GOLD,
+        header=theme.HEADER,
+        accent=theme.ACCENT,
         as_of=html.unescape(f"{kpi['as_of']:%d %B %Y}"),
         cards=[
             {"value": kpi["discuss"], "label": "Discuss this morning"},
