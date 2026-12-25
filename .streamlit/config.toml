@@ -1,0 +1,13 @@
+# One light theme, matching the charts, the PDF and the spreadsheet.
+[theme]
+base = "light"
+primaryColor = "#257de0"
+textColor = "#191919"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f7"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
