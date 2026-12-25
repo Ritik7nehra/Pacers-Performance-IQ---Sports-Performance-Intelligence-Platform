@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Synthetic source extracts written by src/generate_demo_data.py.
+    config:
+      external_location: "read_csv('{{ env_var('PPIQ_RAW_DIR', 'data/raw') }}/{name}.csv', header = true, sample_size = -1)"
+    tables:
+      - name: athletes
+      - name: schedule
+      - name: sessions
+      - name: wellness
+      - name: testing_long
+      - name: movement_trials
+      - name: game_performance
+
+  - name: python
+    description: Output of the pandas pipeline, used only to reconcile the two implementations.
+    config:
+      external_location: "read_csv('{{ env_var('PPIQ_PROCESSED_DIR', 'data/processed') }}/{name}.csv', header = true, sample_size = -1)"
+    tables:
+      - name: daily_status

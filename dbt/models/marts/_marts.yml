@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: dim_athlete
+    description: One row per synthetic athlete.
+    columns:
+      - name: athlete_id
+        data_tests: [unique, not_null]
+      - name: position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Guard, Wing, Big]
+
+  - name: dim_date
+    description: Season calendar with a game-day flag.
+    columns:
+      - name: date
+        data_tests: [unique, not_null]
+
+  - name: fct_daily_readiness
+    description: >
+      One row per athlete per day, holding only information available that
+      morning. The score supports a staff conversation; it is not a clearance.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [date, athlete_id]
+    columns:
+      - name: athlete_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_athlete')
+                field: athlete_id
+      - name: date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
+      - name: readiness_score
+        description: 100 = no one-sided deviation from the athlete's own baseline.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: readiness_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Normal", "Monitor", "Discuss", "Building baseline"]
+      - name: data_confidence
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [High, Medium, Low]
+
+  - name: fct_test_session
+    description: Trial summaries per test session and metric.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [test_session_id, metric_name]
+    columns:
+      - name: athlete_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_athlete')
+                field: athlete_id
+
+  - name: fct_player_game
+    description: Box-score style outcomes joined to same-morning readiness.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [game_id, athlete_id]
+    columns:
+      - name: minutes
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 64
+
+  - name: mart_team_daily
+    columns:
+      - name: date
+        data_tests: [unique, not_null]

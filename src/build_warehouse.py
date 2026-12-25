@@ -1,74 +1,110 @@
+"""Load source CSVs and analytical marts into the SQLite warehouse."""
+
 from __future__ import annotations
 
 import argparse
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
 
 from src.paths import DATABASE_PATH, PROCESSED_DIR, RAW_DIR, SQL_DIR
 
+# Order matters: dimensions before the facts that reference them.
+SOURCE_TABLES: dict[str, str] = {
+    "dim_athlete": "athletes.csv",
+    "dim_game": "schedule.csv",
+    "fact_session": "sessions.csv",
+    "fact_wellness": "wellness.csv",
+    "fact_test_trial": "testing_long.csv",
+    "fact_movement_trial": "movement_trials.csv",
+    "fact_game_performance": "game_performance.csv",
+}
 
-TABLE_MAP: dict[str, tuple[Path, str]] = {
-    "dim_athlete": (RAW_DIR / "athletes.csv", "raw"),
-    "dim_game": (RAW_DIR / "schedule.csv", "raw"),
-    "fact_session": (RAW_DIR / "sessions.csv", "raw"),
-    "fact_wellness": (RAW_DIR / "wellness.csv", "raw"),
-    "fact_test_trial": (RAW_DIR / "testing_long.csv", "raw"),
-    "fact_movement_trial": (RAW_DIR / "movement_trials.csv", "raw"),
-    "fact_game_performance": (RAW_DIR / "game_performance.csv", "raw"),
-    "mart_test_session": (PROCESSED_DIR / "testing_session_summary.csv", "processed"),
-    "mart_test_reliability": (PROCESSED_DIR / "testing_reliability.csv", "processed"),
-    "mart_test_change": (PROCESSED_DIR / "testing_change_analysis.csv", "processed"),
-    "mart_movement_session": (PROCESSED_DIR / "movement_session_summary.csv", "processed"),
-    "mart_daily_status": (PROCESSED_DIR / "daily_status.csv", "processed"),
-    "mart_team_daily": (PROCESSED_DIR / "team_daily_summary.csv", "processed"),
-    "mart_game_readiness": (PROCESSED_DIR / "game_readiness.csv", "processed"),
-    "audit_data_quality": (PROCESSED_DIR / "data_quality.csv", "processed"),
+MART_TABLES: dict[str, str] = {
+    "mart_test_session": "testing_session_summary.csv",
+    "mart_test_reliability": "testing_reliability.csv",
+    "mart_test_change": "testing_change_analysis.csv",
+    "mart_movement_session": "movement_session_summary.csv",
+    "mart_daily_status": "daily_status.csv",
+    "mart_team_daily": "team_daily_summary.csv",
+    "mart_game_readiness": "game_readiness.csv",
+    "audit_data_quality": "data_quality.csv",
 }
 
 
-def build_database(database_path: Path = DATABASE_PATH) -> None:
+def build_date_dimension(dates: pd.Series, game_dates: pd.Series) -> pd.DataFrame:
+    calendar = pd.date_range(pd.to_datetime(dates).min(), pd.to_datetime(dates).max(), freq="D")
+    games = set(pd.to_datetime(game_dates))
+    return pd.DataFrame(
+        {
+            "date": calendar.strftime("%Y-%m-%d"),
+            "year": calendar.year,
+            "month": calendar.month,
+            "month_name": calendar.month_name(),
+            "iso_week": calendar.isocalendar().week.to_numpy(),
+            "day_of_week": calendar.dayofweek + 1,
+            "day_name": calendar.day_name(),
+            "is_game_day": [int(day in games) for day in calendar],
+        }
+    )
+
+
+def _read(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        raise FileNotFoundError(f"Required input is missing: {path}. Run `python -m src.run_pipeline`.")
+    return pd.read_csv(path)
+
+
+def build_database(
+    database_path: Path = DATABASE_PATH,
+    raw_dir: Path = RAW_DIR,
+    processed_dir: Path = PROCESSED_DIR,
+) -> None:
     database_path.parent.mkdir(parents=True, exist_ok=True)
-    if database_path.exists():
-        database_path.unlink()
+    temporary = database_path.with_suffix(".building")
+    temporary.unlink(missing_ok=True)
 
-    with sqlite3.connect(database_path) as connection:
+    with closing(sqlite3.connect(temporary)) as connection:
         connection.execute("PRAGMA foreign_keys = ON;")
-        connection.execute("PRAGMA journal_mode = WAL;")
-        catalog_rows: list[dict[str, object]] = []
+        connection.executescript((SQL_DIR / "01_schema.sql").read_text(encoding="utf-8"))
+        catalog: list[dict[str, object]] = []
 
-        for table_name, (csv_path, layer) in TABLE_MAP.items():
-            if not csv_path.exists():
-                raise FileNotFoundError(f"Required input is missing: {csv_path}")
-            frame = pd.read_csv(csv_path)
-            frame.to_sql(table_name, connection, index=False, if_exists="replace")
-            catalog_rows.append(
-                {
-                    "table_name": table_name,
-                    "layer": layer,
-                    "source_file": str(csv_path.relative_to(csv_path.parents[2])),
-                    "row_count": len(frame),
-                    "column_count": len(frame.columns),
-                }
+        def record(table: str, layer: str, source: str, frame: pd.DataFrame) -> None:
+            catalog.append(
+                {"table_name": table, "layer": layer, "source_file": source,
+                 "row_count": len(frame), "column_count": len(frame.columns)}
             )
 
-        pd.DataFrame(catalog_rows).to_sql("meta_data_catalog", connection, index=False, if_exists="replace")
+        sessions = _read(raw_dir / SOURCE_TABLES["fact_session"])
+        schedule = _read(raw_dir / SOURCE_TABLES["dim_game"])
+        calendar = build_date_dimension(sessions["date"], schedule["date"])
+        calendar.to_sql("dim_date", connection, index=False, if_exists="append")
+        record("dim_date", "raw", "derived from sessions.csv and schedule.csv", calendar)
 
-        indexes = [
-            "CREATE INDEX idx_session_athlete_date ON fact_session(athlete_id, date);",
-            "CREATE INDEX idx_wellness_athlete_date ON fact_wellness(athlete_id, date);",
-            "CREATE INDEX idx_test_athlete_date ON fact_test_trial(athlete_id, date);",
-            "CREATE INDEX idx_movement_athlete_date ON fact_movement_trial(athlete_id, date);",
-            "CREATE INDEX idx_game_perf_athlete_date ON fact_game_performance(athlete_id, date);",
-            "CREATE INDEX idx_daily_status_athlete_date ON mart_daily_status(athlete_id, date);",
-            "CREATE INDEX idx_game_readiness_athlete_date ON mart_game_readiness(athlete_id, date);",
-        ]
-        for statement in indexes:
-            connection.execute(statement)
+        for table, filename in SOURCE_TABLES.items():
+            frame = _read(raw_dir / filename)
+            frame.to_sql(table, connection, index=False, if_exists="append")
+            record(table, "raw", f"data/raw/{filename}", frame)
 
-        connection.executescript((SQL_DIR / "02_views.sql").read_text())
+        for table, filename in MART_TABLES.items():
+            frame = _read(processed_dir / filename)
+            frame.to_sql(table, connection, index=False, if_exists="replace")
+            record(table, "processed", f"data/processed/{filename}", frame)
+
+        pd.DataFrame(catalog).to_sql("meta_data_catalog", connection, index=False, if_exists="replace")
+        connection.execute("CREATE INDEX idx_daily_status_athlete_date ON mart_daily_status(athlete_id, date);")
+        connection.execute("CREATE INDEX idx_game_readiness_athlete_date ON mart_game_readiness(athlete_id, date);")
+        connection.executescript((SQL_DIR / "02_views.sql").read_text(encoding="utf-8"))
+
+        violations = connection.execute("PRAGMA foreign_key_check;").fetchall()
+        if violations:
+            raise ValueError(f"Foreign key violations: {violations[:5]}")
         connection.commit()
+
+    # Swap in only a fully built database; a failed load leaves the old one intact.
+    temporary.replace(database_path)
 
 
 def main() -> None:
@@ -76,7 +112,7 @@ def main() -> None:
     parser.add_argument("--database", type=Path, default=DATABASE_PATH)
     args = parser.parse_args()
     build_database(args.database)
-    with sqlite3.connect(args.database) as connection:
+    with closing(sqlite3.connect(args.database)) as connection:
         tables = pd.read_sql_query(
             "SELECT table_name, layer, row_count, column_count FROM meta_data_catalog ORDER BY layer, table_name",
             connection,

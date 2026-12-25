@@ -26,11 +26,11 @@ SELECT
     metric_name,
     side,
     ROUND(session_mean, 3) AS current_value,
-    ROUND(baseline_mean_28d, 3) AS recent_baseline,
+    ROUND(baseline_mean, 3) AS recent_baseline,
     ROUND(performance_change_pct, 2) AS performance_change_pct,
     change_signal
 FROM vw_latest_test_signals
-WHERE exceeds_demo_threshold = 1
+WHERE exceeds_threshold = 1
 ORDER BY change_signal, ABS(performance_change_pct) DESC;
 
 -- 4) Descriptive game-performance bridge (association, not causation)
