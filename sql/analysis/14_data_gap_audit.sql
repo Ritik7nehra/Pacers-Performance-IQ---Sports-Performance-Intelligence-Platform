@@ -1,5 +1,5 @@
 -- Question: Does any athlete have a calendar day with no record at all?
--- Techniques: cross join to build the expected grid, anti-join to find holes
+-- Techniques: cross join to build the expected grid, left join, then count what is missing
 with expected as (
     select a.athlete_id, d.date
     from marts.dim_athlete as a

@@ -24,4 +24,4 @@ duckdb warehouse.duckdb < sql/analysis/02_alert_streaks.sql   # needs the DuckDB
 | 11 | What is a normal load per day type? | quantiles |
 | 12 | Does game output differ by status? | weighted average |
 | 13 | Who is off baseline in several domains? | UNION ALL stacking |
-| 14 | Are any athlete-days missing? | cross join, anti-join |
+| 14 | Are any athlete-days missing? | cross join, left join |

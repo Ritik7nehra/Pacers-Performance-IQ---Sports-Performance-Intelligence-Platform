@@ -46,7 +46,7 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 
 | Analyst skill | Evidence in this repository |
 |---|---|
-| SQL | [14 business questions](sql/analysis/) using window functions, gaps-and-islands, pivots and anti-joins; keyed [SQLite schema](sql/01_schema.sql) |
+| SQL | [14 business questions](sql/analysis/) using window functions, gaps-and-islands, pivots and missing-data checks; keyed [SQLite schema](sql/01_schema.sql) |
 | Data modelling | [dbt project](dbt/) on DuckDB: staging → intermediate → marts, with data tests |
 | Data quality | [pandera contracts](src/quality/contracts.py), foreign keys, a no-look-ahead test, and a row-by-row reconciliation of SQL against pandas |
 | Statistics | ICC, standard error, minimal detectable change, mixed models, Benjamini-Hochberg, power analysis |
