@@ -9,6 +9,16 @@ from __future__ import annotations
 import pandas as pd
 
 ALERT_STATUSES = ("Monitor", "Discuss")
+# Readable names for test metrics, shared by the dashboard and the weekly report.
+METRIC_LABELS = {
+    "jump_height_cm": "Jump height",
+    "countermovement_depth_cm": "Countermovement depth",
+    "peak_braking_force_n_per_kg": "Peak braking force",
+    "peak_power_w_per_kg": "Peak power",
+    "rsi_mod": "RSI-mod",
+    "peak_force_n_per_kg": "Peak force",
+    "time_s": "Time",
+}
 
 
 def team_kpis(daily: pd.DataFrame, as_of: pd.Timestamp | None = None) -> dict:

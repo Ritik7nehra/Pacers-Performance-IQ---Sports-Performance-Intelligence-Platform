@@ -53,7 +53,7 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 | Statistics | ICC, standard error, minimal detectable change, mixed models, Benjamini-Hochberg, power analysis |
 | Evaluation design | Fixed alert budget, separate tuning and evaluation seasons, bootstrap intervals, sensitivity analyses |
 | Machine learning | Walk-forward validation against a simple baseline |
-| BI and reporting | Streamlit app; generated [Power BI model](powerbi/) with DAX (not yet opened in Power BI Desktop); Excel workbook with COUNTIF and AVERAGEIFS summaries; PDF morning report; standalone HTML |
+| BI and reporting | Streamlit app; generated [Power BI model](powerbi/) with DAX (not yet opened in Power BI Desktop); [Excel workbook](excel/) with PivotTables, XLOOKUP and Power Query files (not yet opened in Excel); PDF morning report; [weekly report](reports/WEEKLY_REPORT.md) on a GitHub schedule (not yet run); standalone HTML |
 | Communication | [Three executed notebooks](notebooks/), a generated executive summary, plain-language limits |
 | Engineering | Tests, lint and a one-command pipeline; CI and Docker files (configured, not yet run) |
 
@@ -126,7 +126,9 @@ files) is written to a separate folder that cleaning and scoring never read, and
 | Statistics and forecasting | Can the methods recover known effects? Does any model beat the baseline? |
 | SQL workbench | Run read-only SQL against the marts, starting from the library |
 | Data quality | What was rejected or changed, and did every contract pass? |
-| Reports | Download the PDF, workbook, summary and Power BI tables |
+| Reports | Download the PDF, workbook, summaries and Power BI tables |
+
+Most pages have a box that says what each number means and what not to use it for.
 
 ![Athlete 360](docs/screenshots/athlete.png)
 
@@ -141,6 +143,7 @@ sql/                   SQLite schema and views; analysis/ question library; opti
 dashboard/             Streamlit app
 notebooks/             data audit, alert quality, statistics
 powerbi/               PBIP project (semantic model, measures, theme)
+excel/                 Power Query files and how to refresh the workbook
 reports/               generated results, committed so they can be read on GitHub
 tests/                 unit, pipeline, dbt, SQL-safety and dashboard tests
 r/                     ICC / SEM reliability script

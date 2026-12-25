@@ -4,15 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-METRIC_LABELS = {
-    "jump_height_cm": "Jump height",
-    "countermovement_depth_cm": "Countermovement depth",
-    "peak_braking_force_n_per_kg": "Peak braking force",
-    "peak_power_w_per_kg": "Peak power",
-    "rsi_mod": "RSI-mod",
-    "peak_force_n_per_kg": "Peak force",
-    "time_s": "Time",
-}
+from src.reporting.kpis import METRIC_LABELS
 
 # column -> (heading, printf format or None)
 _COLUMNS = {

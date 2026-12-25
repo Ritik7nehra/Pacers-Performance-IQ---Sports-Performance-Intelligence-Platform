@@ -87,7 +87,16 @@ def main(argv: list[str] | None = None) -> None:
         steps.append(("Build and test the DuckDB models with dbt", lambda: run_dbt(config)))
     if not args.skip_analysis:
         from src.analytics import alert_evaluation, forecasting, statistics
-        from src.reporting import data_flow, data_model, excel_report, figures, memo, pdf_report, powerbi_export
+        from src.reporting import (
+            data_flow,
+            data_model,
+            excel_report,
+            figures,
+            memo,
+            pdf_report,
+            powerbi_export,
+            weekly_report,
+        )
 
         seasons = range(3000, 3004) if args.quick else range(3000, 3040)
         # A quick run must never overwrite the full results with low-sample numbers.
@@ -103,6 +112,7 @@ def main(argv: list[str] | None = None) -> None:
             ("Write Excel workbook", lambda: excel_report.build(reports_dir=reports)),
             ("Write PDF morning report", lambda: pdf_report.build(reports_dir=reports)),
             ("Write executive summary", lambda: memo.build(reports)),
+            ("Write weekly report", lambda: weekly_report.build(reports_dir=reports)),
             ("Export Power BI tables", lambda: powerbi_export.export(reports_dir=reports)),
             ("Export standalone HTML dashboard", lambda: export_dashboard(reports_dir=reports)),
         ]

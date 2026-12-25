@@ -15,6 +15,7 @@ for label, relative, mime in [
     ("Staff workbook (Excel)", "performance_workbook.xlsx",
      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
     ("Executive summary (Markdown)", "EXECUTIVE_SUMMARY.md", "text/markdown"),
+    ("Weekly report (Markdown)", "WEEKLY_REPORT.md", "text/markdown"),
 ]:
     content = report_bytes(relative)
     if content:
