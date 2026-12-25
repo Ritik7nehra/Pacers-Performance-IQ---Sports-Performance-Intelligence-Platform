@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from src.metrics import absolute_asymmetry, joint_angle, movement_quality_score, vector_angle_from_vertical
-
 
 LANDMARK = {
     "left_shoulder": 11,
