@@ -53,7 +53,7 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 | Statistics | ICC, standard error, minimal detectable change, mixed models, Benjamini-Hochberg, power analysis |
 | Evaluation design | Fixed alert budget, separate tuning and evaluation seasons, bootstrap intervals, sensitivity analyses |
 | Machine learning | Walk-forward validation against a simple baseline |
-| BI and reporting | Streamlit app; generated [Power BI model](powerbi/) with DAX (not yet opened in Power BI Desktop); [Excel workbook](excel/) with PivotTables, XLOOKUP and Power Query files (not yet opened in Excel); PDF morning report; [weekly report](reports/WEEKLY_REPORT.md) on a GitHub schedule (not yet run); standalone HTML |
+| BI and reporting | Streamlit app; generated [Power BI model](powerbi/) with DAX (not yet opened in Power BI Desktop); [Excel workbook](excel/) with PivotTables and XLOOKUP (PivotTables and one lookup checked in Excel for Mac), plus Power Query files (not yet run); PDF morning report; [weekly report](reports/WEEKLY_REPORT.md) on a GitHub schedule (not yet run); standalone HTML |
 | Communication | [Three executed notebooks](notebooks/), a generated executive summary, plain-language limits |
 | Engineering | Tests, lint and a one-command pipeline; CI and Docker files (configured, not yet run) |
 
@@ -174,7 +174,7 @@ in [models/README.md](models/README.md), then run `python -m src.biomechanics.po
 - Disruptions are one-day wellness disruptions, so self-report factors look especially strong.
 - Precision is low because disrupted days are rare (2.7%). A flag means *ask*, not *decide*.
 - The Power BI project is generated and structurally tested, but has not been opened in Power BI Desktop.
-- GitHub Actions, Docker, the R script and the video script have not been run.
+- GitHub Actions, Docker, the R script, the video script and the Power Query files have not been run.
 - A real deployment needs access control, consent, retention rules and prospective validation:
   see [validation and ethics](docs/VALIDATION_AND_ETHICS.md).
 

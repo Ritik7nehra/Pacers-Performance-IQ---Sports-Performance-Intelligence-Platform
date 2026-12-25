@@ -65,6 +65,32 @@ def test_a_day_without_a_score_says_so(workbook_path, daily) -> None:
     assert solution[f"{sheet}B12"].value[0][0] == "Not scored"
 
 
+def test_summary_and_board_formulas_match_pandas(workbook_path, daily) -> None:
+    formulas = pytest.importorskip("formulas")
+    solution = formulas.ExcelModel().loads(str(workbook_path)).finish().calculate()
+
+    def cell(sheet: str, ref: str):
+        return solution[f"'[{workbook_path.name}]{sheet}'!{ref}"].value[0][0]
+
+    rows = load_workbook(workbook_path)["Athlete summary"].iter_rows(min_row=2, max_col=1, values_only=True)
+    athletes = [athlete for (athlete,) in rows]
+    assert sorted(athletes) == sorted(daily["athlete_id"].unique())
+    for row, athlete in enumerate(athletes, start=2):
+        season = daily[daily["athlete_id"] == athlete]
+        scored = (season["readiness_status"] != "Building baseline").sum()
+        flagged = season["readiness_status"].isin(["Monitor", "Discuss"]).sum()
+        expected = [scored, season["readiness_score"].mean(), flagged, flagged / scored,
+                    season["sleep_hours"].mean(), season["fatigue_1_10"].mean(), season["survey_complete"].mean()]
+        shown = [cell("ATHLETE SUMMARY", f"{column}{row}") for column in "DEFGHIJ"]
+        assert shown == pytest.approx(expected), athlete
+
+    today = daily[daily["date"] == daily["date"].max()]
+    assert cell("MORNING BOARD", "A4") == (today["readiness_status"] == "Discuss").sum()
+    assert cell("MORNING BOARD", "B4") == (today["readiness_status"] == "Monitor").sum()
+    assert cell("MORNING BOARD", "C4") == pytest.approx(today["readiness_score"].mean())
+    assert cell("MORNING BOARD", "D4") == len(today)
+
+
 def test_pivot_tables_read_the_daily_table(workbook_path, daily) -> None:
     book = load_workbook(workbook_path)
     headings = [cell.value for cell in book["Daily data"][1]]

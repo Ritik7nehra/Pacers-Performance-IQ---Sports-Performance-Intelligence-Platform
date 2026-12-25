@@ -56,6 +56,9 @@ To add them:
    table. Do `DataFolder` first and change its path to yours.
 4. **Close & Load**. To re-run later, **Data → Refresh All**.
 
+In Excel for Mac, a blank query is under **Data → Get Data (Power Query) → Blank query**. Replace everything in the
+box with the file's contents (the text inside the `.pq` file, not its path), then click **Next**.
+
 Menu names differ a little between Windows and Mac. If Excel reports a *Formula.Firewall* message, set
 **Query Options → Privacy → Ignore the Privacy Levels** for this workbook; every source here is a local
 synthetic file.
@@ -64,7 +67,13 @@ synthetic file.
 
 ## What has been tested
 
-- The formulas are recalculated in the automated tests and compared with pandas.
-- The tests check that the PivotTables are wired to `DailyStatus`. **The workbook has not yet been opened in
-  Excel, so the PivotTables have not been seen on screen.**
-- **The Power Query files have not been run.** The tests only check that the columns and files they name exist.
+**Automated:** the formulas on Athlete lookup, Athlete summary and Morning board are recalculated outside Excel and
+compared with pandas. The tests also check that the PivotTables are wired to `DailyStatus`.
+
+**By hand in Excel for Mac, 2026-12-25**, on a copy of the workbook, from screenshots: every number shown by both
+PivotTables, and the Athlete lookup for one athlete and date (P09, 2026-04-15), matched the pipeline's tables
+(127 values, compared as displayed).
+
+**Not checked in Excel:** changing the athlete or date on Athlete lookup, and the other sheets.
+
+**The Power Query files have not been run.** The tests only check that the columns and files they name exist.
