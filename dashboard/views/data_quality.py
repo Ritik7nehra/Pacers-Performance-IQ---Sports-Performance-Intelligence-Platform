@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from notes import metric_notes
 
 from data import query
 from src.feature_engineering import load_clean
@@ -11,6 +12,7 @@ from src.quality.contracts import validate_sources
 st.title("Data quality")
 st.caption("The synthetic source files are deliberately imperfect. Cleaning fixes what has one safe meaning, "
            "rejects the rest and logs both.")
+metric_notes("Data quality")
 
 
 @st.cache_data(show_spinner="Checking data contracts…")

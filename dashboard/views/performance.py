@@ -2,12 +2,14 @@ import numpy as np
 import plotly.express as px
 import streamlit as st
 from labels import column_config
+from notes import metric_notes
 
 from data import query, report_csv, review_date
 from src.reporting import plots, theme
 
 st.title("Performance bridge")
 st.caption("Descriptive only. Opponent, role, tactics and score state all move game output.")
+metric_notes("Game performance")
 games = query(
     """SELECT * FROM mart_game_readiness WHERE date <= ? AND minutes >= 10
        AND readiness_score IS NOT NULL AND performance_index_per36 IS NOT NULL ORDER BY date""",

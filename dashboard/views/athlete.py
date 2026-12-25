@@ -2,6 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from labels import column_config, metric_label
+from notes import metric_notes
 
 from data import query, review_date, thresholds
 from src.config import load_config
@@ -9,6 +10,7 @@ from src.metrics import FACTOR_LABELS, concern_values
 from src.reporting import plots, theme
 
 st.title("Athlete 360")
+metric_notes("Athlete readiness", "Workload")
 as_of = pd.Timestamp(review_date())
 roster = query("SELECT athlete_id, display_name, position_group, role_tier FROM dim_athlete ORDER BY display_name")
 labels = {f"{r.display_name} · {r.position_group} · {r.role_tier}": r.athlete_id for r in roster.itertuples()}

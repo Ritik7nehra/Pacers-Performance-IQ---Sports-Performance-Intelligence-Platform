@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from notes import metric_notes
 
 from data import query, review_date, thresholds
 from src.reporting import plots
@@ -13,6 +14,7 @@ daily = query(
 today = daily[daily["date"] == as_of]
 
 st.title("Morning board")
+metric_notes("Athlete readiness")
 if today.empty:
     st.warning("No records for this date.")
     st.stop()

@@ -18,7 +18,7 @@ APP = str(paths.ROOT / "dashboard" / "app.py")
 @pytest.fixture(scope="module", autouse=True)
 def temporary_warehouse(pipeline, dbt_build):
     """Point the app at the files built for this test run."""
-    cached = ["data", "labels", "src.analytics.sql_guard"]
+    cached = ["data", "labels", "notes", "src.analytics.sql_guard"]
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(paths, "DATABASE_PATH", pipeline["sqlite"])
         patch.setattr(paths, "DUCKDB_PATH", pipeline["duckdb"])
@@ -72,3 +72,25 @@ def test_data_quality_page_shows_what_cleaning_did(pipeline) -> None:
     app.selectbox(key="rejected_reason").set_value("unknown_game").run()
     table = next(frame.value for frame in app.dataframe if "record" in frame.value.columns)
     assert len(table) == (rejected["reason"] == "unknown_game").sum() > 0
+
+
+PAGE_NOTES = {
+    "morning": ["Readiness score", "Data confidence"],
+    "athlete": ["Readiness score", "Acute to chronic ratio"],
+    "testing": ["Change from baseline"],
+    "movement": ["Screening score"],
+    "performance": ["Performance index per 36"],
+    "data_quality": ["Rows rejected"],
+    "alert_quality": ["Disrupted days caught (recall)"],
+}
+
+
+@pytest.mark.parametrize("page", list(PAGE_NOTES))
+def test_page_explains_its_numbers(page) -> None:
+    app = _open(page)
+    notes = next(box for box in app.expander if box.label.startswith("What these numbers mean"))
+    text = " ".join(element.value for element in notes.markdown)
+    for name in PAGE_NOTES[page]:
+        assert f"| {name} |" in text
+    assert "| Not for |" in text
+    assert "marts." not in text and "](" not in text  # repository details stay out of the app

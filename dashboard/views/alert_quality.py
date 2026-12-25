@@ -1,9 +1,11 @@
 import streamlit as st
+from notes import metric_notes
 
 from data import needs_analysis, report_csv, report_json
 from src.reporting import plots
 
 st.title("Alert quality")
+metric_notes("Alert quality (simulation only)")
 summary = report_csv("alert_quality/method_comparison.csv")
 curve = report_csv("alert_quality/alert_budget_curve.csv")
 meta = report_json("alert_quality/evaluation_meta.json")

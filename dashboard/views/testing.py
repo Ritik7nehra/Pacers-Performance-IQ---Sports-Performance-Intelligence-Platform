@@ -1,11 +1,13 @@
 import plotly.graph_objects as go
 import streamlit as st
 from labels import column_config, metric_label
+from notes import metric_notes
 
 from data import query, report_csv, review_date
 from src.reporting import plots, theme
 
 st.title("Testing lab")
+metric_notes("Testing")
 options = query("SELECT DISTINCT test_name, metric_name, unit FROM mart_test_change ORDER BY test_name, metric_name")
 labels = [f"{r.test_name} · {metric_label(r.metric_name)} ({r.unit})" for r in options.itertuples()]
 left, right = st.columns([2, 1])

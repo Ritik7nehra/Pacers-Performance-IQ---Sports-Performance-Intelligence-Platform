@@ -1,5 +1,6 @@
 import plotly.express as px
 import streamlit as st
+from notes import metric_notes
 
 from data import query, review_date
 from src.reporting import plots, theme
@@ -14,6 +15,7 @@ FLAG_COLORS = {
 st.title("Movement screening")
 st.caption("Simulated values, not measured from video. A real 2D video screen needs camera and plane-specific "
            "validation and is never a diagnosis.")
+metric_notes("Movement (simulated values)")
 movement = query(
     """SELECT m.*, a.display_name FROM mart_movement_session m JOIN dim_athlete a USING (athlete_id)
        WHERE m.date <= ? ORDER BY m.date""",

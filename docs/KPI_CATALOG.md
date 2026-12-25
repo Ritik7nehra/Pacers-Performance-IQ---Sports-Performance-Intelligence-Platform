@@ -18,8 +18,9 @@ One definition per number. All data is synthetic, so no value here says anything
 | Readiness score | 100 minus a weighted penalty for one-sided deviation from the athlete's own earlier mornings | `marts.fct_daily_readiness.readiness_score` | 01 | Choosing who to talk to | Clearance or injury prediction |
 | Discuss / Monitor | Status from the score: Normal at 80 or more, Monitor at 69 or more, otherwise Discuss | `marts.fct_daily_readiness.readiness_status` | 01, 02 | The morning check-in list | A medical label |
 | Team mean score | Mean score of scored athletes that morning | `mart_team_daily.mean_readiness_score` | — | Spotting a team-wide shift | Ranking athletes |
-| Alert rate | Monitor + Discuss athlete-days ÷ scored athlete-days | `marts.fct_daily_readiness.readiness_status` | 09 | Watching staff workload | Measuring team health |
+| Alert rate (flag rate) | Monitor + Discuss athlete-days ÷ scored athlete-days | `marts.fct_daily_readiness.readiness_status` | 09 | Watching staff workload | Measuring team health |
 | Alert rate change | Last 7 days minus the 7 days before, in points | `mart_daily_status.readiness_status` | — | Noticing a trend | Naming a cause |
+| Data confidence | High: survey complete and a jump test in the last 3 days. Medium: survey complete and a jump test in the last 7. Otherwise Low | `marts.fct_daily_readiness.data_confidence` | 01 | Judging how far to trust one score | Judging the athlete |
 | Surveys in | Share of athletes with a complete survey that morning | `mart_team_daily.wellness_completion_pct` | 07 | Judging how far to trust the board | Judging athletes |
 
 ## Workload
