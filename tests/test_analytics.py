@@ -57,7 +57,7 @@ def test_tuning_and_evaluation_seasons_never_overlap() -> None:
 
 
 def test_only_the_evaluation_can_see_the_answer_key() -> None:
-    allowed = {"generate_demo_data.py", "alert_evaluation.py", "paths.py"}
+    allowed = {"generate_demo_data.py", "messy_feeds.py", "alert_evaluation.py", "paths.py"}
     for path in [*ROOT.glob("src/**/*.py"), *ROOT.glob("dashboard/**/*.py"), *ROOT.glob("dbt/models/**/*.*")]:
         if path.name in allowed or not path.is_file():
             continue

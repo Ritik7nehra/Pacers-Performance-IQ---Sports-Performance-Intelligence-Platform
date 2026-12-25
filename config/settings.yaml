@@ -11,6 +11,10 @@ data:
   # their self-report is. 0 = every athlete shares one "normal".
   athlete_heterogeneity: 1.0
 
+# Problems added on purpose to the synthetic source files, as a share of rows for each kind.
+messy_feeds:
+  fault_rate: 0.01
+
 analytics:
   # Wellness and load baselines: previous daily observations.
   baseline_window_days: 28
