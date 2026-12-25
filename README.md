@@ -46,8 +46,8 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 
 | Analyst skill | Evidence in this repository |
 |---|---|
-| SQL | [14 business questions](sql/analysis/) using window functions, gaps-and-islands, pivots and missing-data checks; keyed [SQLite schema](sql/01_schema.sql) |
-| Data modelling | [dbt project](dbt/) on DuckDB: staging → intermediate → marts, with data tests |
+| SQL | [19 business questions](sql/analysis/) using window functions, gaps-and-islands, pivots and missing-data checks; one [measured speed-up](docs/QUERY_OPTIMIZATION.md); keyed [SQLite schema](sql/01_schema.sql) |
+| Data modelling | [dbt project](dbt/) on DuckDB: staging → intermediate → marts, with data tests; [table diagrams and grains](docs/DATA_MODEL.md) and a [KPI list](docs/KPI_CATALOG.md) |
 | Data cleaning | Messy synthetic exports (duplicates, mixed dates, wrong units) [cleaned](src/quality/cleaning.py), with a rejected-row log and a generated [data-flow document](docs/DATA_FLOW.md) |
 | Data quality | [pandera contracts](src/quality/contracts.py), foreign keys, a no-look-ahead test, and a row-by-row reconciliation of SQL against pandas |
 | Statistics | ICC, standard error, minimal detectable change, mixed models, Benjamini-Hochberg, power analysis |
@@ -137,14 +137,14 @@ config/settings.yaml   every threshold, window and weight
 src/                   simulator, cleaning, contracts, features, warehouse, analysis, reporting
 data/                  raw (as received) → clean → processed, plus quality records; rebuilt, not committed
 dbt/                   DuckDB models and data tests
-sql/                   SQLite schema and views; analysis/ question library
+sql/                   SQLite schema and views; analysis/ question library; optimization/ speed-up example
 dashboard/             Streamlit app
 notebooks/             data audit, alert quality, statistics
 powerbi/               PBIP project (semantic model, measures, theme)
 reports/               generated results, committed so they can be read on GitHub
 tests/                 unit, pipeline, dbt, SQL-safety and dashboard tests
 r/                     ICC / SEM reliability script
-docs/                  data flow, methodology, audit, data dictionary, KPI catalog
+docs/                  data flow, data model, methodology, audit, data dictionary, KPI catalog
 ```
 
 ## Optional modules

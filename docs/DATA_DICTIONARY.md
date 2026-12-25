@@ -139,8 +139,9 @@ position), `mart_movement_session`, `mart_game_readiness` (each game joined to t
 
 ## dbt marts (`warehouse.duckdb`)
 
-`marts.dim_athlete`, `marts.dim_date`, `marts.fct_daily_readiness`, `marts.fct_test_session`,
-`marts.fct_player_game`, `marts.mart_team_daily`. Column tests are declared in `dbt/models/marts/_marts.yml`.
+`marts.dim_athlete`, `marts.dim_date`, `marts.dim_game`, `marts.fct_daily_readiness`, `marts.fct_test_session`,
+`marts.fct_movement_session`, `marts.fct_player_game`, `marts.mart_team_daily`, `marts.mart_game_team`. Grains
+and keys are in the [data model](DATA_MODEL.md); column tests are in `dbt/models/marts/_marts.yml`.
 
 ## Simulator answer key (`data/ground_truth/`)
 
