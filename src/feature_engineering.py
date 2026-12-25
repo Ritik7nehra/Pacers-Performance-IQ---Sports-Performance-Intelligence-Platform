@@ -156,7 +156,7 @@ def build_test_change_analysis(
     return pd.DataFrame(rows)
 
 
-def build_movement_summary(movement: pd.DataFrame, athletes: pd.DataFrame) -> pd.DataFrame:
+def build_movement_summary(movement: pd.DataFrame, athletes: pd.DataFrame, thresholds: dict) -> pd.DataFrame:
     numeric_metrics = [
         "knee_flexion_left_deg",
         "knee_flexion_right_deg",
@@ -179,9 +179,9 @@ def build_movement_summary(movement: pd.DataFrame, athletes: pd.DataFrame) -> pd
     )
     summary["movement_flag"] = np.select(
         [
-            summary["pose_confidence"] < 0.80,
-            summary["movement_quality_score"] < 70,
-            summary["movement_quality_score"] < 82,
+            summary["pose_confidence"] < thresholds["minimum_pose_confidence"],
+            summary["movement_quality_score"] < thresholds["discuss_below"],
+            summary["movement_quality_score"] < thresholds["monitor_below"],
         ],
         ["Low confidence - review video", "Discuss movement trial", "Monitor movement trial"],
         default="Within recent pattern",
@@ -475,7 +475,9 @@ def engineer(
         max_age_days=int(test_change["maximum_age_days"]),
         prediction_level=float(test_change["prediction_level"]),
     )
-    movement_summary = build_movement_summary(tables["movement_trials"], tables["athletes"])
+    movement_summary = build_movement_summary(
+        tables["movement_trials"], tables["athletes"], config["analytics"]["movement"]
+    )
     daily_status = build_daily_status(tables["sessions"], tables["wellness"], testing_session, tables["athletes"], config)
     team_daily = build_team_daily_summary(daily_status)
     game_readiness = build_game_readiness(tables["game_performance"], daily_status)

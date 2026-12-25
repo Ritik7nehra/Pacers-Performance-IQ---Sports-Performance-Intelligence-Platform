@@ -25,3 +25,12 @@ duckdb warehouse.duckdb < sql/analysis/02_alert_streaks.sql   # needs the DuckDB
 | 12 | Does game output differ by status? | weighted average |
 | 13 | Who is off baseline in several domains? | UNION ALL stacking |
 | 14 | Are any athlete-days missing? | cross join, left join |
+| 15 | Whose latest landing differs most from their own earlier ones? | window frame, QUALIFY |
+| 16 | Do athletes land differently on tired mornings? | per-athlete median, join back |
+| 17 | How has team output moved over five games? | moving window, running total |
+| 18 | Does team output differ with rest? | grouping on rest days |
+| 19 | Whose recent form is furthest from their season? | ROW_NUMBER, FILTER |
+
+Movement values are simulated. Team totals run higher than real basketball because the simulator does not cap team
+minutes. A [measured speed-up](../../docs/QUERY_OPTIMIZATION.md) uses the queries in
+[`../optimization/`](../optimization/).

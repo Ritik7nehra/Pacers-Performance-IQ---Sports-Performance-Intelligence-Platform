@@ -27,6 +27,9 @@ vars:
   weight_cmj: 0.25
   weight_rsi: 0.15
   weight_load: 0.15
+  movement_minimum_pose_confidence: 0.80
+  movement_discuss_below: 70
+  movement_monitor_below: 82
 
 models:
   ppiq:

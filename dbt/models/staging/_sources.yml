@@ -20,3 +20,5 @@ sources:
       external_location: "read_csv('{{ env_var('PPIQ_PROCESSED_DIR', 'data/processed') }}/{name}.csv', header = true, sample_size = -1)"
     tables:
       - name: daily_status
+      - name: movement_session_summary
+      - name: game_readiness

@@ -13,7 +13,7 @@ models:
                 values: [Guard, Wing, Big]
 
   - name: dim_date
-    description: Season calendar with a game-day flag.
+    description: One row per calendar day of the season, with a game-day flag.
     columns:
       - name: date
         data_tests: [unique, not_null]
@@ -59,7 +59,7 @@ models:
                 values: [High, Medium, Low]
 
   - name: fct_test_session
-    description: Trial summaries per test session and metric.
+    description: One row per test session and metric, summarising the repeated trials.
     data_tests:
       - unique_combination:
           arguments:
@@ -71,14 +71,38 @@ models:
               arguments:
                 to: ref('dim_athlete')
                 field: athlete_id
+      - name: date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
 
   - name: fct_player_game
-    description: Box-score style outcomes joined to same-morning readiness.
+    description: One row per athlete and game, joined to what was known that morning.
     data_tests:
       - unique_combination:
           arguments:
             columns: [game_id, athlete_id]
     columns:
+      - name: game_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_game')
+                field: game_id
+      - name: athlete_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_athlete')
+                field: athlete_id
+      - name: date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
       - name: minutes
         data_tests:
           - accepted_range:
@@ -87,6 +111,77 @@ models:
                 max_value: 64
 
   - name: mart_team_daily
+    description: One row per day, rolling athlete readiness up to the team.
     columns:
       - name: date
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
+
+  - name: dim_game
+    description: One row per scheduled game, with the team's rest before it.
+    columns:
+      - name: game_id
         data_tests: [unique, not_null]
+      - name: date
+        data_tests:
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
+
+  - name: fct_movement_session
+    description: >
+      One row per athlete and screening day. Values are simulated; the flag is a
+      prompt to look, not a diagnosis or an injury risk.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [date, athlete_id, movement_type, camera_view]
+    columns:
+      - name: athlete_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_athlete')
+                field: athlete_id
+      - name: date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
+      - name: movement_quality_score
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: movement_flag
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Within recent pattern
+                  - Monitor movement trial
+                  - Discuss movement trial
+                  - Low confidence - review video
+
+  - name: mart_game_team
+    description: One row per game, with team totals and pre-game readiness.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [game_id]
+    columns:
+      - name: game_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_game')
+                field: game_id

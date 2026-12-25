@@ -21,5 +21,5 @@ if st.button("Run query", type="primary"):
         st.caption(f"{len(rows):,} rows" + (f" (first {MAX_ROWS:,} shown)" if truncated else ""))
         st.dataframe(rows, hide_index=True, width="stretch")
         st.download_button("Download CSV", rows.to_csv(index=False), "query_result.csv", "text/csv")
-st.caption("Tables: marts.dim_athlete, marts.dim_date, marts.fct_daily_readiness, marts.fct_test_session, "
-           "marts.fct_player_game, marts.mart_team_daily.")
+tables, _ = run_query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'marts' ORDER BY 1")
+st.caption("Tables: " + ", ".join(f"marts.{name}" for name in tables["table_name"]) + ".")

@@ -48,6 +48,11 @@ analytics:
     cmj: 0.25
     rsi: 0.15
     load: 0.15
+  # Movement screen flags (simulated values, a screening aid only).
+  movement:
+    minimum_pose_confidence: 0.80
+    discuss_below: 70
+    monitor_below: 82
   test_change:
     baseline_max_sessions: 8
     minimum_sessions: 3

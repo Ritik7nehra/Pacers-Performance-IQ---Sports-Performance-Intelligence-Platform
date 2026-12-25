@@ -27,6 +27,7 @@ def dbt_variables(config: dict) -> dict:
         "normal_threshold": profile["normal"],
         "monitor_threshold": profile["monitor"],
         **{f"weight_{name}": value for name, value in analytics["readiness_weights"].items()},
+        **{f"movement_{name}": value for name, value in analytics["movement"].items()},
     }
 
 
@@ -86,13 +87,14 @@ def main(argv: list[str] | None = None) -> None:
         steps.append(("Build and test the DuckDB models with dbt", lambda: run_dbt(config)))
     if not args.skip_analysis:
         from src.analytics import alert_evaluation, forecasting, statistics
-        from src.reporting import data_flow, excel_report, figures, memo, pdf_report, powerbi_export
+        from src.reporting import data_flow, data_model, excel_report, figures, memo, pdf_report, powerbi_export
 
         seasons = range(3000, 3004) if args.quick else range(3000, 3040)
         # A quick run must never overwrite the full results with low-sample numbers.
         reports = OUTPUT_DIR / "quick_reports" if args.quick else REPORTS_DIR
         steps += [
             ("Write the data-flow report", lambda: data_flow.build(reports_dir=reports)),
+            ("Write the data-model document", lambda: data_model.build(reports_dir=reports)),
             ("Measure alert quality", lambda: alert_evaluation.run(reports / "alert_quality", quick=args.quick)),
             ("Run statistical analyses",
              lambda: statistics.run(output_dir=reports / "statistics", repeated_seeds=seasons)),
