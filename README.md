@@ -7,6 +7,9 @@ data contracts, a SQL warehouse, dbt models, a measured alerting system, statist
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
+**[Open the live dashboard](https://ritik7nehra-pacers-performance-iq---sports-dashboardapp-prcwfh.streamlit.app/)** (synthetic data, on Streamlit Community Cloud; an idle app may take a
+moment to wake).
+
 > **Unofficial portfolio project by Ritik Nehra.** Not affiliated with the Indiana Pacers, Pacers Sports &
 > Entertainment or the NBA. All athlete, testing, wellness, movement and game data are **synthetic**. Nothing here
 > is medical advice, an injury prediction or a participation decision.
@@ -55,11 +58,11 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 | Machine learning | Walk-forward validation against a simple baseline |
 | BI and reporting | Streamlit app; generated [Power BI model](powerbi/) with DAX (not yet opened in Power BI Desktop); [Excel workbook](excel/) with PivotTables and XLOOKUP (PivotTables and one lookup checked in Excel for Mac), plus Power Query files (not yet run); PDF morning report; [weekly report](reports/WEEKLY_REPORT.md) on a GitHub schedule (not yet run); standalone HTML |
 | Communication | [Three executed notebooks](notebooks/), a generated executive summary, plain-language limits |
-| Engineering | Tests, lint and a one-command pipeline; CI and Docker files (configured, not yet run) |
+| Engineering | Tests, lint and a one-command pipeline; CI on Python 3.11 to 3.13 that also runs the notebooks, the R script and a Docker build |
 
 ## Quick start
 
-Python 3.11 to 3.13; tested locally on 3.12 and 3.13. Some dependencies do not install on 3.15 yet.
+Python 3.11 to 3.13, all three tested in CI. Some dependencies do not install on 3.15 yet.
 
 ```bash
 git clone https://github.com/Ritik7nehra/Pacers-Performance-IQ---Sports-Performance-Intelligence-Platform.git ppiq
@@ -78,7 +81,7 @@ streamlit run dashboard/app.py
 ```
 
 The pipeline takes about two minutes on a recent laptop. `--quick` runs far fewer simulated seasons and writes to
-`outputs/quick_reports/` so it cannot overwrite the full results. A Docker setup is included but has not been built or tested:
+`outputs/quick_reports/` so it cannot overwrite the full results. CI builds the Docker image and checks that it answers. To run it:
 `docker compose up --build`, then open <http://localhost:8501>.
 
 To host the dashboard on Streamlit Community Cloud, set the main file to `dashboard/app.py` and Python to 3.12.
@@ -155,7 +158,7 @@ docs/                  data flow, data model, methodology, audit, data dictionar
 
 ## Optional modules
 
-**R reliability script** (not yet run; needs R and the pipeline's data):
+**R reliability script** (runs in CI; needs R and the pipeline's data):
 
 ```bash
 Rscript r/test_reliability.R
@@ -177,7 +180,7 @@ in [models/README.md](models/README.md), then run `python -m src.biomechanics.po
 - Disruptions are one-day wellness disruptions, so self-report factors look especially strong.
 - Precision is low because disrupted days are rare (2.7%). A flag means *ask*, not *decide*.
 - The Power BI project is generated and structurally tested, but has not been opened in Power BI Desktop.
-- GitHub Actions, Docker, the R script, the video script and the Power Query files have not been run.
+- The video script, the Power Query files and the scheduled weekly report have not been run.
 - The SQL workbench caps run time, rows and DuckDB's working memory, but not the size of a single value, so a
   visitor to a hosted copy could write a query that makes it restart. It cannot read or change files.
 - A real deployment needs access control, consent, retention rules and prospective validation:

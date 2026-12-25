@@ -78,7 +78,7 @@ The application provides one morning review workflow:
 - Alert-quality evaluation, statistics and forecast validation
 - Excel, PDF and Power BI outputs; tests, CI and Docker
 - Streamlit and static HTML dashboards
-- R reliability script (not yet run)
+- R reliability script (runs in CI)
 - Automated checks
 
 ### Strong future extensions
