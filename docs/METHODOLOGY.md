@@ -2,6 +2,12 @@
 
 All parameters live in [`config/settings.yaml`](../config/settings.yaml).
 
+## 0. Cleaning
+
+The pipeline starts from imperfect synthetic exports. Values with one safe meaning are standardised; rows that
+cannot be tied to a real athlete, game and day are rejected; the latest version of each record is kept. Nothing
+is filled in or estimated. Rules and counts: [data flow](DATA_FLOW.md).
+
 ## 1. Timing rule
 
 A row dated *D* describes what staff know on the **morning of D**. Wellness and jump tests are collected that

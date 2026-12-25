@@ -67,7 +67,8 @@ The application provides one morning review workflow:
 
 ### Included MVP
 
-- Synthetic data generator
+- Synthetic data generator, with messy source exports
+- Cleaning with a rejected-row log and a generated data-flow document
 - Session load and wellness integration
 - CMJ, sprint, COD, and strength testing
 - Measurement-aware change detection

@@ -2,6 +2,23 @@
 
 All athlete-monitoring fields in this repository are synthetic.
 
+## Source files (`data/raw/`)
+
+One CSV per source, named like the clean table it becomes, plus `sessions_late.csv` (rows that arrived after the
+main export). Columns match the warehouse tables below. `wellness.csv` also has `submitted_at`, used to keep the
+latest submission; it is dropped from the clean table. `testing_long.csv` may report `_cm` metrics in inches or
+metres, named in `unit`. The files contain problems added on purpose: see [data flow](DATA_FLOW.md).
+
+## Quality records (`data/quality/`)
+
+| File | Contents |
+|---|---|
+| `rejected_rows.csv` | `source`, `file`, `line` (1 is the header), `reason`, `record` (the original row as JSON) |
+| `corrections.csv` | `source`, `file`, `line`, `column`, `rule`, `before`, `after` |
+| `cleaning_summary.csv` | Per source: rows received, rejected and clean; late rows merged; values corrected or set to missing; athlete-days with no record |
+| `run_manifest.json` | SHA-256 of every input and output of the last run |
+| `run_history.csv` | The summary of every run on this machine, with its time and output hashes |
+
 ## `dim_athlete`
 
 | Field | Meaning |
@@ -125,7 +142,8 @@ position), `mart_movement_session`, `mart_game_readiness` (each game joined to t
 `marts.dim_athlete`, `marts.dim_date`, `marts.fct_daily_readiness`, `marts.fct_test_session`,
 `marts.fct_player_game`, `marts.mart_team_daily`. Column tests are declared in `dbt/models/marts/_marts.yml`.
 
-## Simulator answer key
+## Simulator answer key (`data/ground_truth/`)
 
-`data/ground_truth/ground_truth_events.csv`: the athlete-days that were deliberately disrupted. Used only to
-evaluate alerts; the pipeline never reads it.
+`ground_truth_events.csv`: the athlete-days that were deliberately disrupted, used only to evaluate alerts.
+`injected_faults.csv`: the file and line of every problem added to the source files, used only by tests. Neither
+is read by cleaning or scoring.

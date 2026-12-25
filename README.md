@@ -2,8 +2,8 @@
 
 **Which athletes should performance staff talk to this morning, and how often is that list right?**
 
-An end-to-end analytics project on a simulated basketball season: data contracts, a SQL warehouse, dbt models,
-a measured alerting system, statistics, a dashboard and staff reports.
+An end-to-end analytics project on a simulated basketball season: cleaning of deliberately messy source files,
+data contracts, a SQL warehouse, dbt models, a measured alerting system, statistics, a dashboard and staff reports.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -48,6 +48,7 @@ Full write-up: [executive summary](reports/EXECUTIVE_SUMMARY.md) · [audit](docs
 |---|---|
 | SQL | [14 business questions](sql/analysis/) using window functions, gaps-and-islands, pivots and missing-data checks; keyed [SQLite schema](sql/01_schema.sql) |
 | Data modelling | [dbt project](dbt/) on DuckDB: staging → intermediate → marts, with data tests |
+| Data cleaning | Messy synthetic exports (duplicates, mixed dates, wrong units) [cleaned](src/quality/cleaning.py), with a rejected-row log and a generated [data-flow document](docs/DATA_FLOW.md) |
 | Data quality | [pandera contracts](src/quality/contracts.py), foreign keys, a no-look-ahead test, and a row-by-row reconciliation of SQL against pandas |
 | Statistics | ICC, standard error, minimal detectable change, mixed models, Benjamini-Hochberg, power analysis |
 | Evaluation design | Fixed alert budget, separate tuning and evaluation seasons, bootstrap intervals, sensitivity analyses |
@@ -90,7 +91,9 @@ pip install -r requirements-dev.txt && ruff check . && pytest
 
 ```mermaid
 flowchart LR
-    SRC["Synthetic sources<br/>sessions · wellness · test trials<br/>movement · games"] --> DC["Data contracts<br/>(pandera)"]
+    RAW["Messy synthetic exports<br/>sessions · wellness · test trials<br/>movement · games"] --> CL["Cleaning<br/>rejected-row log"]
+    CL --> SRC["Clean tables"]
+    SRC --> DC["Data contracts<br/>(pandera)"]
     DC --> PY["pandas marts"]
     PY --> LITE[("SQLite<br/>PK / FK warehouse")]
     SRC --> DBT[("DuckDB + dbt<br/>staging → marts")]
@@ -104,8 +107,11 @@ flowchart LR
     AN --> OUT
 ```
 
-The simulator's answer key (which days were deliberately disrupted) is written to a separate folder that the
-scoring pipeline never reads. Only the evaluation uses it, and a test enforces that.
+[Data flow and lineage](docs/DATA_FLOW.md) gives the row counts, rejection reasons and cleaning rules of the last
+run.
+
+The simulator's answer key (which days were deliberately disrupted, and which problems were added to the source
+files) is written to a separate folder that cleaning and scoring never read, and a test enforces that.
 
 ## The dashboard
 
@@ -119,7 +125,7 @@ scoring pipeline never reads. Only the evaluation uses it, and a test enforces t
 | Alert quality | How often is the list right, and what would a bigger list buy? |
 | Statistics and forecasting | Can the methods recover known effects? Does any model beat the baseline? |
 | SQL workbench | Run read-only SQL against the marts, starting from the library |
-| Data quality | Did every source pass its contract? |
+| Data quality | What was rejected or changed, and did every contract pass? |
 | Reports | Download the PDF, workbook, summary and Power BI tables |
 
 ![Athlete 360](docs/screenshots/athlete.png)
@@ -128,7 +134,8 @@ scoring pipeline never reads. Only the evaluation uses it, and a test enforces t
 
 ```text
 config/settings.yaml   every threshold, window and weight
-src/                   simulator, contracts, features, warehouse, analysis, reporting
+src/                   simulator, cleaning, contracts, features, warehouse, analysis, reporting
+data/                  raw (as received) → clean → processed, plus quality records; rebuilt, not committed
 dbt/                   DuckDB models and data tests
 sql/                   SQLite schema and views; analysis/ question library
 dashboard/             Streamlit app
@@ -137,7 +144,7 @@ powerbi/               PBIP project (semantic model, measures, theme)
 reports/               generated results, committed so they can be read on GitHub
 tests/                 unit, pipeline, dbt, SQL-safety and dashboard tests
 r/                     ICC / SEM reliability script
-docs/                  methodology, audit, data dictionary, KPI catalog
+docs/                  data flow, methodology, audit, data dictionary, KPI catalog
 ```
 
 ## Optional modules
@@ -159,6 +166,8 @@ in [models/README.md](models/README.md), then run `python -m src.biomechanics.po
 ## Limits
 
 - Results test the scoring logic against a simulator. They say nothing about real athletes or injury.
+- The messy source files are made messy on purpose, and every added problem is recoverable. Catching them all
+  shows the cleaning rules work as written, not that they would handle any real feed.
 - Disruptions are one-day wellness disruptions, so self-report factors look especially strong.
 - Precision is low because disrupted days are rare (2.7%). A flag means *ask*, not *decide*.
 - The Power BI project is generated and structurally tested, but has not been opened in Power BI Desktop.
